@@ -1,34 +1,27 @@
+use std::fs;
 use std::path::{Path, PathBuf};
 
 use anyhow::{anyhow, Context, Result};
-use chrono::Utc;
-use serde::Serialize;
 use techsoe_sentinel_core::{
-    discover_project, DiscoveryOptions, Language, ProjectDiscoveryReport, ScannerExecutionStatus,
-    SentinelConfig, DEFAULT_CONFIG_FILENAME,
+    discover_project, DiscoveryOptions, Language, ScanOutcome, SentinelConfig, Severity,
+    DEFAULT_CONFIG_FILENAME, LATEST_REPORT_FILENAME,
 };
+use techsoe_sentinel_report::{load_report_json, render_json, render_terminal, save_report_json};
 use techsoe_sentinel_rules::{RuleEngine, RuleFilter, RULESET_VERSION};
+use techsoe_sentinel_scanners::{ScannerContext, ScannerOrchestrator};
 
 use crate::cli::{
     ExplainArgs, InitArgs, OutputFormat, RemediateArgs, ReportArgs, RulesArgs, RulesListArgs,
     RulesSubcommand, RulesValidateArgs, ScanArgs, VerifyArgs,
 };
 
-#[derive(Debug, Serialize)]
-struct Phase1ScanSummary {
-    product: &'static str,
-    version: &'static str,
-    ruleset_version: &'static str,
-    timestamp: String,
-    project_name: String,
-    scanner_status: ScannerExecutionStatus,
-    note: &'static str,
-    discovery: ProjectDiscoveryReport,
-    applicable_rules_count: usize,
-    applicable_rule_ids: Vec<String>,
-}
+/// Exit code convention for CI/CD and terminal safety (PRD Section 14.3):
+/// - `0`: Clean scan (or findings strictly below threshold with all enabled scanners succeeding)
+/// - `1`: Security findings met or exceeded fail-on-severity threshold
+/// - `2`: Incomplete scan (one or more enabled scanners failed or were unavailable)
+pub type CommandExitCode = i32;
 
-pub fn handle_init(args: InitArgs) -> Result<()> {
+pub fn handle_init(args: InitArgs) -> Result<CommandExitCode> {
     let target_dir = if args.path == Path::new(".") {
         std::env::current_dir().context("failed to resolve current directory")?
     } else {
@@ -70,15 +63,20 @@ pub fn handle_init(args: InitArgs) -> Result<()> {
     }
     println!("  Privacy  : allow_external_ai = false, redact_secrets = true");
 
-    Ok(())
+    Ok(0)
 }
 
-pub fn handle_scan(args: ScanArgs, config_override: Option<&Path>) -> Result<()> {
-    let (config, config_source) = load_config(&args.path, config_override)?;
+pub fn handle_scan(args: ScanArgs, config_override: Option<&Path>) -> Result<CommandExitCode> {
+    let (config, _config_source) = load_config(&args.path, config_override)?;
 
     let language_filter = match args.language.as_deref() {
         Some(raw) => Some(raw.parse::<Language>()?),
         None => None,
+    };
+
+    let fail_threshold = match args.fail_on.as_deref() {
+        Some(raw) => Some(raw.parse::<Severity>()?),
+        None => config.scan.fail_on_severity,
     };
 
     let discovery_opts = DiscoveryOptions {
@@ -91,74 +89,74 @@ pub fn handle_scan(args: ScanArgs, config_override: Option<&Path>) -> Result<()>
     let discovery = discover_project(&args.path, &discovery_opts)?;
 
     let rule_paths = resolve_rule_paths(args.rules.as_deref(), &config);
-    let engine = load_rules_if_present(&rule_paths, &config.rules.disabled)?;
+    let rule_engine = load_rules_if_present(&rule_paths, &config.rules.disabled)?;
+    let integrations_dir = resolve_integrations_dir(args.integrations.as_deref());
 
-    let target_langs: Vec<Language> = match language_filter {
-        Some(lang) => vec![lang],
-        None => discovery.detected_languages.clone(),
-    };
-    let applicable_rules = engine.matching_languages(&target_langs);
-    let applicable_rule_ids: Vec<String> =
-        applicable_rules.iter().map(|r| r.id.clone()).collect();
-
-    // Per PRD Section 14.3: Never report a fake PASS when scanner adapters have not executed.
-    let summary = Phase1ScanSummary {
-        product: "TechSoe Sentinel",
-        version: env!("CARGO_PKG_VERSION"),
-        ruleset_version: RULESET_VERSION,
-        timestamp: Utc::now().to_rfc3339(),
-        project_name: config.project.name.clone(),
-        scanner_status: ScannerExecutionStatus::Skipped,
-        note: "Phase 1 foundation complete (project discovery & rules engine active). External scanner adapters (Semgrep/Gitleaks) are scheduled for Phase 2.",
-        discovery,
-        applicable_rules_count: applicable_rules.len(),
-        applicable_rule_ids,
+    let ctx = ScannerContext {
+        target_path: &args.path,
+        config: &config,
+        discovery: &discovery,
+        rule_engine: &rule_engine,
+        integrations_dir: &integrations_dir,
+        language_filter,
     };
 
-    match args.format {
-        OutputFormat::Json => {
-            println!("{}", serde_json::to_string_pretty(&summary)?);
-        }
-        OutputFormat::Terminal => {
-            println!("Scan Target     : {}", summary.discovery.root.display());
-            println!("Project         : {}", summary.project_name);
-            if let Some(src) = config_source {
-                println!("Config          : {}", src.display());
-            } else {
-                println!("Config          : defaults (run `techsoe-sentinel init` to customize)");
-            }
-            println!(
-                "Files Discovered: {} (skipped: {})",
-                summary.discovery.total_files_discovered, summary.discovery.skipped_files
-            );
+    let orchestrator = ScannerOrchestrator::with_mvp_adapters();
+    let report = orchestrator.run(&ctx, env!("CARGO_PKG_VERSION"));
 
-            if summary.discovery.language_counts.is_empty() {
-                println!("Languages       : none detected");
-            } else {
-                let breakdown: Vec<String> = summary
-                    .discovery
-                    .language_counts
-                    .iter()
-                    .map(|(lang, count)| format!("{lang} ({count})"))
-                    .collect();
-                println!("Languages       : {}", breakdown.join(", "));
-            }
+    // Persist latest structured JSON report for `report`, `remediate`, and `verify` commands.
+    let latest_report_path = config.reporting.output_dir.join(LATEST_REPORT_FILENAME);
+    if let Err(err) = save_report_json(&report, &latest_report_path) {
+        tracing::warn!(error = %err, path = %latest_report_path.display(), "failed to persist latest scan report");
+    }
 
-            println!(
-                "Applicable Rules: {} (ruleset v{})",
-                summary.applicable_rules_count, summary.ruleset_version
-            );
-            println!("Scanner Status  : SKIPPED (Phase 2 scanner adapters not yet executed — NOT a PASS)");
-        }
+    let rendered = match args.format {
+        OutputFormat::Terminal => render_terminal(&report),
+        OutputFormat::Json => render_json(&report)?,
         OutputFormat::Sarif => {
-            println!("SARIF output formatting will be enabled once Phase 2 scanner findings are implemented.");
+            return Err(anyhow!(
+                "SARIF export is scheduled for a future milestone; use --format terminal or --format json"
+            ));
+        }
+    };
+
+    if let Some(output_path) = &args.output {
+        if let Some(parent) = output_path.parent() {
+            if !parent.as_os_str().is_empty() {
+                fs::create_dir_all(parent)?;
+            }
+        }
+        fs::write(output_path, &rendered)?;
+        if args.format == OutputFormat::Terminal {
+            println!("{rendered}");
+        }
+        eprintln!("Saved report to {}", output_path.display());
+    } else {
+        print!("{rendered}");
+        if !rendered.ends_with('\n') {
+            println!();
         }
     }
 
-    Ok(())
+    // Enforce PRD Section 14.3: scanner failures/unavailability NEVER produce a false PASS (exit 0).
+    let exit_code = if let Some(threshold) = fail_threshold {
+        if report.exceeds_severity_threshold(threshold) {
+            1
+        } else if report.has_scanner_failures() || report.outcome == ScanOutcome::Incomplete {
+            2
+        } else {
+            0
+        }
+    } else if report.has_scanner_failures() || report.outcome == ScanOutcome::Incomplete {
+        2
+    } else {
+        0
+    };
+
+    Ok(exit_code)
 }
 
-pub fn handle_explain(args: ExplainArgs, config_override: Option<&Path>) -> Result<()> {
+pub fn handle_explain(args: ExplainArgs, config_override: Option<&Path>) -> Result<CommandExitCode> {
     let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
     let (config, _) = load_config(&cwd, config_override)?;
     let rule_paths = resolve_rule_paths(args.rules.as_deref(), &config);
@@ -173,7 +171,7 @@ pub fn handle_explain(args: ExplainArgs, config_override: Option<&Path>) -> Resu
 
     if args.json {
         println!("{}", serde_json::to_string_pretty(rule)?);
-        return Ok(());
+        return Ok(0);
     }
 
     let langs: Vec<&str> = rule.languages.iter().map(Language::as_str).collect();
@@ -233,10 +231,10 @@ pub fn handle_explain(args: ExplainArgs, config_override: Option<&Path>) -> Resu
         println!("  [ ] {item}");
     }
 
-    Ok(())
+    Ok(0)
 }
 
-pub fn handle_rules(args: RulesArgs, config_override: Option<&Path>) -> Result<()> {
+pub fn handle_rules(args: RulesArgs, config_override: Option<&Path>) -> Result<CommandExitCode> {
     match args.command {
         RulesSubcommand::List(list_args) => handle_rules_list(list_args, config_override),
         RulesSubcommand::Validate(val_args) => handle_rules_validate(val_args, config_override),
@@ -244,12 +242,12 @@ pub fn handle_rules(args: RulesArgs, config_override: Option<&Path>) -> Result<(
             println!("TechSoe Sentinel Ruleset v{RULESET_VERSION}");
             println!("Remote ruleset synchronization will be added in an upcoming release.");
             println!("Local YAML rules are currently managed under ./rules/");
-            Ok(())
+            Ok(0)
         }
     }
 }
 
-fn handle_rules_list(args: RulesListArgs, config_override: Option<&Path>) -> Result<()> {
+fn handle_rules_list(args: RulesListArgs, config_override: Option<&Path>) -> Result<CommandExitCode> {
     let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
     let (config, _) = load_config(&cwd, config_override)?;
     let rule_paths = resolve_rule_paths(args.rules.as_deref(), &config);
@@ -266,12 +264,12 @@ fn handle_rules_list(args: RulesListArgs, config_override: Option<&Path>) -> Res
 
     if args.json {
         println!("{}", serde_json::to_string_pretty(&matched)?);
-        return Ok(());
+        return Ok(0);
     }
 
     if matched.is_empty() {
         println!("No security rules matched the given filters.");
-        return Ok(());
+        return Ok(0);
     }
 
     println!(
@@ -295,10 +293,13 @@ fn handle_rules_list(args: RulesListArgs, config_override: Option<&Path>) -> Res
         engine.ruleset_version()
     );
 
-    Ok(())
+    Ok(0)
 }
 
-fn handle_rules_validate(args: RulesValidateArgs, config_override: Option<&Path>) -> Result<()> {
+fn handle_rules_validate(
+    args: RulesValidateArgs,
+    config_override: Option<&Path>,
+) -> Result<CommandExitCode> {
     let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
     let (config, _) = load_config(&cwd, config_override)?;
     let rule_paths = resolve_rule_paths(args.rules.as_deref(), &config);
@@ -308,10 +309,10 @@ fn handle_rules_validate(args: RulesValidateArgs, config_override: Option<&Path>
         "Validation passed: {} security rule(s) verified against TechSoe Sentinel schema.",
         engine.len()
     );
-    Ok(())
+    Ok(0)
 }
 
-pub fn handle_remediate(args: RemediateArgs) -> Result<()> {
+pub fn handle_remediate(args: RemediateArgs) -> Result<CommandExitCode> {
     println!(
         "AI Remediation Engine (target agent: {})",
         args.agent.as_str()
@@ -320,25 +321,54 @@ pub fn handle_remediate(args: RemediateArgs) -> Result<()> {
         println!("  Input report: {}", input.display());
     }
     println!("  Status: Scheduled for Phase 3 (AI Remediation Engine).");
-    Ok(())
+    Ok(0)
 }
 
-pub fn handle_verify(args: VerifyArgs) -> Result<()> {
+pub fn handle_verify(args: VerifyArgs) -> Result<CommandExitCode> {
     println!("Verification Engine (target: {})", args.path.display());
     if let Some(baseline) = args.baseline {
         println!("  Baseline: {}", baseline.display());
     }
     println!("  Status: Scheduled for Phase 4 (Verification Engine).");
-    Ok(())
+    Ok(0)
 }
 
-pub fn handle_report(args: ReportArgs) -> Result<()> {
-    println!("Security Reporting Engine (format: {:?})", args.format);
-    if let Some(output) = args.output {
-        println!("  Output path: {}", output.display());
+pub fn handle_report(args: ReportArgs, config_override: Option<&Path>) -> Result<CommandExitCode> {
+    let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    let (config, _) = load_config(&cwd, config_override)?;
+
+    let input_path = args
+        .input
+        .unwrap_or_else(|| config.reporting.output_dir.join(LATEST_REPORT_FILENAME));
+
+    let report = load_report_json(&input_path)?;
+
+    let rendered = match args.format {
+        OutputFormat::Json => render_json(&report)?,
+        OutputFormat::Terminal => render_terminal(&report),
+        OutputFormat::Sarif => {
+            return Err(anyhow!(
+                "SARIF export is scheduled for a future milestone; use --format json or --format terminal"
+            ));
+        }
+    };
+
+    if let Some(output_path) = &args.output {
+        if let Some(parent) = output_path.parent() {
+            if !parent.as_os_str().is_empty() {
+                fs::create_dir_all(parent)?;
+            }
+        }
+        fs::write(output_path, &rendered)?;
+        eprintln!("Exported report to {}", output_path.display());
+    } else {
+        print!("{rendered}");
+        if !rendered.ends_with('\n') {
+            println!();
+        }
     }
-    println!("  Status: Scheduled for Phase 2 (Scanner & JSON Reporting).");
-    Ok(())
+
+    Ok(0)
 }
 
 fn load_config(
@@ -360,6 +390,13 @@ fn resolve_rule_paths(cli_override: Option<&Path>, config: &SentinelConfig) -> V
         return config.rules.paths.clone();
     }
     vec![PathBuf::from("rules")]
+}
+
+fn resolve_integrations_dir(cli_override: Option<&Path>) -> PathBuf {
+    if let Some(p) = cli_override {
+        return p.to_path_buf();
+    }
+    PathBuf::from("integrations")
 }
 
 fn load_rules_if_present(paths: &[PathBuf], disabled: &[String]) -> Result<RuleEngine> {

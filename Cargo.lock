@@ -643,7 +643,9 @@ dependencies = [
  "serde",
  "serde_json",
  "techsoe-sentinel-core",
+ "techsoe-sentinel-report",
  "techsoe-sentinel-rules",
+ "techsoe-sentinel-scanners",
  "tempfile",
  "tracing",
  "tracing-subscriber",
@@ -670,6 +672,13 @@ version = "0.1.0"
 [[package]]
 name = "techsoe-sentinel-report"
 version = "0.1.0"
+dependencies = [
+ "chrono",
+ "serde_json",
+ "techsoe-sentinel-core",
+ "tempfile",
+ "thiserror",
+]
 
 [[package]]
 name = "techsoe-sentinel-rules"
@@ -686,6 +695,16 @@ dependencies = [
 [[package]]
 name = "techsoe-sentinel-scanners"
 version = "0.1.0"
+dependencies = [
+ "chrono",
+ "serde",
+ "serde_json",
+ "techsoe-sentinel-core",
+ "techsoe-sentinel-rules",
+ "tempfile",
+ "thiserror",
+ "tracing",
+]
 
 [[package]]
 name = "techsoe-sentinel-verification"

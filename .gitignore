@@ -21,6 +21,6 @@ Thumbs.db
 Desktop.ini
 
 # Local scan reports & temporary outputs
-.techsoe-sentinel/cache/
+.techsoe-sentinel/
 *.sarif
 sentinel-report.json

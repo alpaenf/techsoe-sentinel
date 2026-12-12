@@ -9,3 +9,10 @@ homepage.workspace = true
 repository.workspace = true
 
 [dependencies]
+serde_json.workspace = true
+thiserror.workspace = true
+techsoe-sentinel-core = { path = "../techsoe-sentinel-core" }
+
+[dev-dependencies]
+chrono.workspace = true
+tempfile.workspace = true

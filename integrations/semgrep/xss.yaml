@@ -1,0 +1,41 @@
+rules:
+  - id: tss-xss-001-php-reflected-xss
+    languages: [php]
+    severity: ERROR
+    message: >
+      Potential Cross-Site Scripting (XSS): user-controlled input is echoed
+      directly without HTML output encoding.
+    metadata:
+      tss_id: TSS-XSS-001
+      title: Cross-Site Scripting (XSS) Prevention
+      severity: high
+      confidence: HIGH
+      category: input-validation
+      cwe: ["CWE-79"]
+      owasp: ["2021-A03"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: echo $_GET[$K];
+      - pattern: echo $_POST[$K];
+      - pattern: echo "..." . $_GET[$K] . "...";
+
+  - id: tss-xss-001-jsts-dom-xss
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >
+      Potential DOM Cross-Site Scripting (XSS): assigning dynamic content to
+      innerHTML or document.write without sanitization.
+    metadata:
+      tss_id: TSS-XSS-001
+      title: Cross-Site Scripting (XSS) Prevention
+      severity: high
+      confidence: HIGH
+      category: input-validation
+      cwe: ["CWE-79"]
+      owasp: ["2021-A03"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: $EL.innerHTML = $INPUT
+      - pattern: document.write($INPUT)

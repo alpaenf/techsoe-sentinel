@@ -6,6 +6,7 @@ pub mod config;
 pub mod discovery;
 pub mod error;
 pub mod model;
+pub mod report;
 
 pub use config::{
     ProjectConfig, RemediationConfig, ReportingConfig, RulesConfig, ScanConfig, ScannerToggle,
@@ -16,4 +17,8 @@ pub use error::{Result, SentinelError};
 pub use model::{
     Confidence, FileLocation, Finding, Language, RemediationMode, RuleCategory,
     ScannerExecutionStatus, Severity, StandardsReference, VerificationStatus,
+};
+pub use report::{
+    ReportMetadata, ScanOutcome, ScannerRunSummary, SecurityReport, SeverityDistribution,
+    LATEST_REPORT_FILENAME,
 };

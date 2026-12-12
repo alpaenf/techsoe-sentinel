@@ -1,0 +1,38 @@
+rules:
+  - id: tss-cfg-001-debug-mode-python
+    languages: [python]
+    severity: WARNING
+    message: >
+      Debug mode unconditionally enabled. Control debug flags via environment
+      configuration defaulting to False in production.
+    metadata:
+      tss_id: TSS-CFG-001
+      title: Debug Mode Enabled in Application Configuration
+      severity: medium
+      confidence: MEDIUM
+      category: configuration-security
+      cwe: ["CWE-489"]
+      owasp: ["2021-A05"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.9"
+    pattern-either:
+      - pattern: app.run(..., debug=True, ...)
+      - pattern: DEBUG = True
+
+  - id: tss-cfg-001-debug-mode-php
+    languages: [php]
+    severity: WARNING
+    message: >
+      PHP display_errors enabled in application code. Disable display_errors
+      in production environments.
+    metadata:
+      tss_id: TSS-CFG-001
+      title: Debug Mode Enabled in Application Configuration
+      severity: medium
+      confidence: MEDIUM
+      category: configuration-security
+      cwe: ["CWE-489"]
+      owasp: ["2021-A05"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.9"
+    pattern: ini_set("display_errors", "1")

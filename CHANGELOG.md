@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Phase 2 — Scanner Engine**:
+  - Canonical `SecurityReport`, `ReportMetadata`, `SeverityDistribution`, `ScannerRunSummary`, and `ScanOutcome` (`CLEAN`, `FINDINGS_DETECTED`, `INCOMPLETE`) in `techsoe-sentinel-core`.
+  - Extensible `ScannerAdapter` trait and `ScannerOrchestrator` in `techsoe-sentinel-scanners`.
+  - `SemgrepAdapter` (SAST) with real Semgrep rules in `integrations/semgrep/` covering SQLi, XSS, Command Injection, Weak Crypto, JWT Verification, Insecure CORS, and Debug Mode across PHP, JS, TS, and Python.
+  - `GitleaksAdapter` (Secret Detection) with `integrations/gitleaks/gitleaks.toml` and automatic secret redaction in reports.
+  - Finding normalization, deterministic fingerprinting (`tss-f-*`), and automatic enrichment from `RuleEngine`.
+  - Terminal and JSON reporting engine in `techsoe-sentinel-report` with persistent `.techsoe-sentinel/reports/latest-scan.json`.
+  - Full `scan` and `report` CLI commands with strict non-zero exit codes (`1` for threshold findings, `2` for incomplete/unavailable scanners — never false PASS).
+  - Vulnerable multi-language fixtures (`tests/fixtures/vulnerable-app/`) and Phase 2 scanner/report integration tests.
 - **Phase 1 — Project Foundation**:
   - Core domain models (`Severity`, `Confidence`, `Language`, `RuleCategory`, `StandardsReference`, `Finding`, `ScannerExecutionStatus`, `VerificationStatus`, `RemediationMode`) and TechSoe Sentinel branding in `techsoe-sentinel-core`.
   - Configuration management (`techsoe-sentinel.yaml`) with privacy-first defaults (`allow_external_ai: false`, `redact_secrets: true`) and validation.

@@ -75,9 +75,21 @@ pub struct ScanArgs {
     #[arg(long)]
     pub rules: Option<PathBuf>,
 
+    /// Path to scanner integrations directory (defaults to ./integrations)
+    #[arg(long)]
+    pub integrations: Option<PathBuf>,
+
     /// Output format for scan results
     #[arg(long, value_enum, default_value_t = OutputFormat::Terminal)]
     pub format: OutputFormat,
+
+    /// Optional file path to write the rendered report
+    #[arg(short, long)]
+    pub output: Option<PathBuf>,
+
+    /// Override fail-on-severity threshold (informational, low, medium, high, critical)
+    #[arg(long)]
+    pub fail_on: Option<String>,
 }
 
 #[derive(Debug, Args)]
@@ -121,6 +133,10 @@ pub struct ReportArgs {
     /// Report output format
     #[arg(long, value_enum, default_value_t = OutputFormat::Json)]
     pub format: OutputFormat,
+
+    /// Input JSON scan report (defaults to .techsoe-sentinel/reports/latest-scan.json)
+    #[arg(short, long)]
+    pub input: Option<PathBuf>,
 
     /// Optional output file path
     #[arg(short, long)]

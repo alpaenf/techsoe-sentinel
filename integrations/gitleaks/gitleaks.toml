@@ -1,0 +1,21 @@
+# TechSoe Sentinel Gitleaks Configuration (TSS-SEC-001)
+# https://techsoe.com
+
+title = "TechSoe Sentinel Secret Detection Rules"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "tss-generic-api-key"
+description = "Hardcoded Generic API Key or Secret Token"
+regex = '''(?i)(api[_-]?key|secret[_-]?key|access[_-]?token)\s*[:=]\s*["']([A-Za-z0-9_\-]{20,})["']'''
+secretGroup = 2
+tags = ["TSS-SEC-001", "CWE-798"]
+
+[[rules]]
+id = "tss-hardcoded-db-password"
+description = "Hardcoded Database Password"
+regex = '''(?i)(db[_-]?pass(word)?|database[_-]?password)\s*[:=]\s*["']([^"'\s]{8,})["']'''
+secretGroup = 3
+tags = ["TSS-SEC-001", "CWE-798"]

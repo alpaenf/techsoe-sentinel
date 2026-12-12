@@ -1,0 +1,36 @@
+rules:
+  - id: tss-auth-001-jwt-unverified-python
+    languages: [python]
+    severity: ERROR
+    message: >
+      JWT decoded with signature verification disabled. Always verify JWT
+      signatures with an explicit algorithm allowlist.
+    metadata:
+      tss_id: TSS-AUTH-001
+      title: Weak or Unverified JWT Signature Handling
+      severity: high
+      confidence: HIGH
+      category: authentication-security
+      cwe: ["CWE-347"]
+      owasp: ["2021-A07"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern: jwt.decode($TOKEN, ..., options={"verify_signature": False}, ...)
+
+  - id: tss-auth-001-jwt-decode-jsts
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >
+      jwt.decode() parses JWT payload without verifying its cryptographic signature.
+      Use jwt.verify() with an explicit algorithm allowlist instead.
+    metadata:
+      tss_id: TSS-AUTH-001
+      title: Weak or Unverified JWT Signature Handling
+      severity: high
+      confidence: MEDIUM
+      category: authentication-security
+      cwe: ["CWE-347"]
+      owasp: ["2021-A07"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern: jwt.decode($TOKEN, ...)

@@ -1,0 +1,38 @@
+rules:
+  - id: tss-api-001-cors-wildcard-php
+    languages: [php]
+    severity: WARNING
+    message: >
+      Permissive wildcard CORS header detected. Restrict Access-Control-Allow-Origin
+      to an explicit allowlist of trusted origins.
+    metadata:
+      tss_id: TSS-API-001
+      title: Insecure CORS Wildcard Configuration
+      severity: medium
+      confidence: MEDIUM
+      category: api-security
+      cwe: ["CWE-942"]
+      owasp: ["2021-A05"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern: header("Access-Control-Allow-Origin: *")
+
+  - id: tss-api-001-cors-wildcard-jsts
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >
+      Permissive CORS wildcard origin detected. Replace '*' with an explicit
+      origin allowlist.
+    metadata:
+      tss_id: TSS-API-001
+      title: Insecure CORS Wildcard Configuration
+      severity: medium
+      confidence: MEDIUM
+      category: api-security
+      cwe: ["CWE-942"]
+      owasp: ["2021-A05"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: $RES.setHeader("Access-Control-Allow-Origin", "*")
+      - pattern: cors({ origin: "*" })

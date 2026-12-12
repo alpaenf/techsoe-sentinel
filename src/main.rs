@@ -1,6 +1,8 @@
 mod cli;
 mod commands;
 
+use std::process::ExitCode;
+
 use anyhow::Result;
 use clap::Parser;
 use techsoe_sentinel_core::branding::CLI_BANNER;
@@ -8,7 +10,17 @@ use tracing_subscriber::EnvFilter;
 
 use crate::cli::{Cli, Commands, OutputFormat, RulesArgs, RulesSubcommand};
 
-fn main() -> Result<()> {
+fn main() -> ExitCode {
+    match run() {
+        Ok(code) => ExitCode::from(code as u8),
+        Err(err) => {
+            eprintln!("Error: {err:#}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn run() -> Result<i32> {
     let cli = Cli::parse();
 
     init_logging(cli.verbose);
@@ -26,7 +38,7 @@ fn main() -> Result<()> {
         Commands::Explain(args) => commands::handle_explain(args, config_path),
         Commands::Remediate(args) => commands::handle_remediate(args),
         Commands::Verify(args) => commands::handle_verify(args),
-        Commands::Report(args) => commands::handle_report(args),
+        Commands::Report(args) => commands::handle_report(args, config_path),
         Commands::Rules(args) => commands::handle_rules(args, config_path),
     }
 }
@@ -48,6 +60,7 @@ fn should_print_banner(cli: &Cli) -> bool {
     }
     match &cli.command {
         Commands::Scan(args) => args.format == OutputFormat::Terminal,
+        Commands::Report(args) => args.format == OutputFormat::Terminal,
         Commands::Explain(args) => !args.json,
         Commands::Rules(RulesArgs {
             command: RulesSubcommand::List(args),
