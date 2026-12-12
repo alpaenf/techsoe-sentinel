@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{anyhow, Context, Result};
 use techsoe_sentinel_core::{
     discover_project, DiscoveryOptions, Language, RemediationMode, ScanOutcome, SentinelConfig,
-    Severity, DEFAULT_CONFIG_FILENAME, LATEST_REPORT_FILENAME,
+    Severity, VerificationStatus, DEFAULT_CONFIG_FILENAME, LATEST_REPORT_FILENAME,
 };
 use techsoe_sentinel_remediation::{
     generate_remediation_plan, render_for_agent, render_plan_json, save_remediation_output,
@@ -13,6 +13,11 @@ use techsoe_sentinel_remediation::{
 use techsoe_sentinel_report::{load_report_json, render_json, render_terminal, save_report_json};
 use techsoe_sentinel_rules::{RuleEngine, RuleFilter, RULESET_VERSION};
 use techsoe_sentinel_scanners::{ScannerContext, ScannerOrchestrator};
+use techsoe_sentinel_verification::{
+    append_history, load_history, render_verification_json, render_verification_terminal,
+    run_regression_command, save_verification_report, verify_with_orchestrator,
+    RegressionTestResult, LATEST_VERIFICATION_FILENAME, VERIFICATION_HISTORY_FILENAME,
+};
 
 use crate::cli::{
     AgentTarget, ExplainArgs, InitArgs, OutputFormat, RemediateArgs, RemediationModeArg,
@@ -382,13 +387,139 @@ pub fn handle_remediate(
     Ok(0)
 }
 
-pub fn handle_verify(args: VerifyArgs) -> Result<CommandExitCode> {
-    println!("Verification Engine (target: {})", args.path.display());
-    if let Some(baseline) = args.baseline {
-        println!("  Baseline: {}", baseline.display());
+pub fn handle_verify(args: VerifyArgs, config_override: Option<&Path>) -> Result<CommandExitCode> {
+    let (config, _) = load_config(&args.path, config_override)?;
+    let history_path = config
+        .reporting
+        .output_dir
+        .join(VERIFICATION_HISTORY_FILENAME);
+
+    if args.history {
+        let history = load_history(&history_path)?;
+        if args.format == OutputFormat::Json {
+            println!("{}", serde_json::to_string_pretty(&history)?);
+            return Ok(0);
+        }
+        if history.entries.is_empty() {
+            println!("No verification history recorded yet. Run `techsoe-sentinel verify` after a scan.");
+            return Ok(0);
+        }
+        println!(
+            "{:<26} {:<20} {:<10} {:<10} {:<6} PROJECT",
+            "RUN ID", "STATUS", "RESOLVED", "REMAINING", "NEW"
+        );
+        println!("{}", "-".repeat(90));
+        for entry in &history.entries {
+            let status_str = match entry.status {
+                VerificationStatus::Verified => "VERIFIED",
+                VerificationStatus::PartiallyVerified => "PARTIALLY_VERIFIED",
+                VerificationStatus::NotResolved => "NOT_RESOLVED",
+                VerificationStatus::VerificationFailed => "VERIFICATION_FAILED",
+            };
+            println!(
+                "{:<26} {:<20} {:<10} {:<10} {:<6} {}",
+                entry.run_id,
+                status_str,
+                entry.resolved_count,
+                entry.remaining_count,
+                entry.newly_introduced_count,
+                entry.project_name
+            );
+        }
+        return Ok(0);
     }
-    println!("  Status: Scheduled for Phase 4 (Verification Engine).");
-    Ok(0)
+
+    let baseline_path = args
+        .baseline
+        .unwrap_or_else(|| config.reporting.output_dir.join(LATEST_REPORT_FILENAME));
+    let baseline = load_report_json(&baseline_path)?;
+
+    let language_filter = match args.language.as_deref() {
+        Some(raw) => Some(raw.parse::<Language>()?),
+        None => None,
+    };
+
+    let discovery_opts = DiscoveryOptions {
+        exclude_patterns: config.scan.exclude.clone(),
+        language_filter,
+        respect_gitignore: config.scan.respect_gitignore,
+        max_file_size_bytes: config.scan.max_file_size_kb * 1024,
+    };
+    let discovery = discover_project(&args.path, &discovery_opts)?;
+
+    let rule_paths = resolve_rule_paths(args.rules.as_deref(), &config);
+    let rule_engine = load_rules_if_present(&rule_paths, &config.rules.disabled)?;
+    let integrations_dir = resolve_integrations_dir(args.integrations.as_deref());
+
+    let ctx = ScannerContext {
+        target_path: &args.path,
+        config: &config,
+        discovery: &discovery,
+        rule_engine: &rule_engine,
+        integrations_dir: &integrations_dir,
+        language_filter,
+    };
+
+    let regression_result = match args.test_cmd.as_deref() {
+        Some(cmd) => run_regression_command(cmd, &args.path)?,
+        None => RegressionTestResult::not_run(),
+    };
+
+    let orchestrator = ScannerOrchestrator::with_mvp_adapters();
+    let verification = verify_with_orchestrator(
+        &baseline,
+        &orchestrator,
+        &ctx,
+        env!("CARGO_PKG_VERSION"),
+        regression_result,
+    );
+
+    let latest_ver_path = config
+        .reporting
+        .output_dir
+        .join(LATEST_VERIFICATION_FILENAME);
+    if let Err(err) = save_verification_report(&verification, &latest_ver_path) {
+        tracing::warn!(error = %err, path = %latest_ver_path.display(), "failed to persist latest verification report");
+    }
+    if let Err(err) = append_history(&verification, &history_path) {
+        tracing::warn!(error = %err, path = %history_path.display(), "failed to append verification history");
+    }
+
+    let rendered = match args.format {
+        OutputFormat::Terminal => render_verification_terminal(&verification),
+        OutputFormat::Json => render_verification_json(&verification)?,
+        OutputFormat::Sarif => {
+            return Err(anyhow!(
+                "SARIF output is not supported for verify; use --format terminal or --format json"
+            ));
+        }
+    };
+
+    if let Some(output_path) = &args.output {
+        if let Some(parent) = output_path.parent() {
+            if !parent.as_os_str().is_empty() {
+                fs::create_dir_all(parent)?;
+            }
+        }
+        fs::write(output_path, &rendered)?;
+        if args.format == OutputFormat::Terminal {
+            println!("{rendered}");
+        }
+        eprintln!("Saved verification report to {}", output_path.display());
+    } else {
+        print!("{rendered}");
+        if !rendered.ends_with('\n') {
+            println!();
+        }
+    }
+
+    let exit_code = match verification.status {
+        VerificationStatus::Verified => 0,
+        VerificationStatus::PartiallyVerified | VerificationStatus::NotResolved => 1,
+        VerificationStatus::VerificationFailed => 2,
+    };
+
+    Ok(exit_code)
 }
 
 pub fn handle_report(args: ReportArgs, config_override: Option<&Path>) -> Result<CommandExitCode> {

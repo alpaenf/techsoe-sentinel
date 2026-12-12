@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Phase 4 — Verification Engine**:
+  - Re-scan verification engine (`techsoe-sentinel-verification`) comparing baseline vs. post-fix findings (`resolved`, `remaining`, `newly_introduced`).
+  - Strict verification status determination (`VERIFIED`, `PARTIALLY_VERIFIED`, `NOT_RESOLVED`, `VERIFICATION_FAILED`) that never reports `VERIFIED` on scanner failure, regression test failure, or newly introduced vulnerabilities.
+  - Safe, opt-in regression test command runner (`--test-cmd`, direct argv execution without shell interpolation).
+  - Persistent verification report (`.techsoe-sentinel/reports/latest-verification.json`) and append-only remediation history (`.techsoe-sentinel/reports/verification-history.json`, inspectable via `techsoe-sentinel verify --history`).
+  - Unit tests and Phase 4 regression test suite (`tests/regression/verification_tests.rs`).
 - **Phase 3 — AI Remediation**:
   - Structured local AI remediation generator (`techsoe-sentinel-remediation`) with safety boundaries for `suggest`, `assisted`, and `autonomous` modes.
   - Tailored instruction renderers and repository templates under `agents/` for **Universal**, **OpenAI Codex**, **Cursor**, **Claude Code**, and **Google Antigravity**.

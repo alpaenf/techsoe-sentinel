@@ -37,7 +37,7 @@ fn run() -> Result<i32> {
         Commands::Scan(args) => commands::handle_scan(args, config_path),
         Commands::Explain(args) => commands::handle_explain(args, config_path),
         Commands::Remediate(args) => commands::handle_remediate(args, config_path),
-        Commands::Verify(args) => commands::handle_verify(args),
+        Commands::Verify(args) => commands::handle_verify(args, config_path),
         Commands::Report(args) => commands::handle_report(args, config_path),
         Commands::Rules(args) => commands::handle_rules(args, config_path),
     }
@@ -60,6 +60,7 @@ fn should_print_banner(cli: &Cli) -> bool {
     }
     match &cli.command {
         Commands::Scan(args) => args.format == OutputFormat::Terminal,
+        Commands::Verify(args) => args.format == OutputFormat::Terminal,
         Commands::Report(args) => args.format == OutputFormat::Terminal,
         Commands::Remediate(args) => !args.json,
         Commands::Explain(args) => !args.json,

@@ -154,9 +154,37 @@ pub struct VerifyArgs {
     #[arg(default_value = ".")]
     pub path: PathBuf,
 
-    /// Baseline scan report to compare against
+    /// Baseline scan report to compare against (defaults to .techsoe-sentinel/reports/latest-scan.json)
     #[arg(long)]
     pub baseline: Option<PathBuf>,
+
+    /// Restrict re-scanning to a specific language
+    #[arg(short, long)]
+    pub language: Option<String>,
+
+    /// Path to security rules directory (overrides config)
+    #[arg(long)]
+    pub rules: Option<PathBuf>,
+
+    /// Path to scanner integrations directory (defaults to ./integrations)
+    #[arg(long)]
+    pub integrations: Option<PathBuf>,
+
+    /// Optional explicit regression test command to execute (e.g., "cargo test" or "pytest")
+    #[arg(long)]
+    pub test_cmd: Option<String>,
+
+    /// Output format for the verification report
+    #[arg(long, value_enum, default_value_t = OutputFormat::Terminal)]
+    pub format: OutputFormat,
+
+    /// Optional output file path for the verification report
+    #[arg(short, long)]
+    pub output: Option<PathBuf>,
+
+    /// Display recorded remediation/verification history instead of running a new verification
+    #[arg(long)]
+    pub history: bool,
 }
 
 #[derive(Debug, Args)]

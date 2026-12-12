@@ -1,6 +1,6 @@
 [package]
 name = "techsoe-sentinel-verification"
-description = "Re-scan and remediation verification engine for TechSoe Sentinel"
+description = "Re-scan, finding comparison, regression test runner, and remediation history for TechSoe Sentinel"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -9,3 +9,12 @@ homepage.workspace = true
 repository.workspace = true
 
 [dependencies]
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+techsoe-sentinel-core = { path = "../techsoe-sentinel-core" }
+techsoe-sentinel-scanners = { path = "../techsoe-sentinel-scanners" }
+
+[dev-dependencies]
+tempfile.workspace = true

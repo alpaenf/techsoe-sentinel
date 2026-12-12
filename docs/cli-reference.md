@@ -1,6 +1,6 @@
 # CLI Reference
 
-> Status: Phase 3 AI Remediation Active (`v0.1.0`)  
+> Status: Phase 4 MVP Core Complete (`v0.1.0`)  
 > Reference: [PRD.md](./PRD.md)
 
 ## Global Options
@@ -22,10 +22,10 @@
 | `techsoe-sentinel rules validate` | Active (Phase 1) | Memvalidasi seluruh file YAML rules terhadap schema `TSS-*` |
 | `techsoe-sentinel rules update` | Planned | Memperbarui ruleset dari sumber resmi |
 | `techsoe-sentinel remediate --agent <AGENT> [--mode] [--rule] [--severity] [--json] [--output]` | Active (Phase 3) | Menghasilkan instruksi perbaikan terstruktur untuk Universal, Codex, Cursor, Claude Code, atau Google Antigravity |
-| `techsoe-sentinel verify` | Planned (Phase 4) | Memindai ulang dan memverifikasi hasil perbaikan |
+| `techsoe-sentinel verify [PATH] [--baseline FILE] [--test-cmd CMD] [--format terminal\|json] [--history]` | Active (Phase 4) | Memindai ulang, membandingkan temuan sebelum/sesudah, menjalankan regression test opsional, dan mencatat riwayat verifikasi |
 
-## Exit Codes (`scan`)
+## Exit Codes (`scan` & `verify`)
 
-- `0` — Semua scanner aktif berhasil dan tidak ada temuan yang melewati `fail_on_severity`.
-- `1` — Ditemukan kerentanan dengan severity >= `fail_on_severity`.
-- `2` — Scan tidak lengkap (salah satu scanner gagal atau tidak tersedia) — tidak pernah menghasilkan status `PASS` palsu.
+- `0` — `scan`: bersih/di bawah threshold tanpa scanner failure. `verify`: `VERIFIED`.
+- `1` — `scan`: temuan melewati `fail_on_severity`. `verify`: `PARTIALLY_VERIFIED` atau `NOT_RESOLVED`.
+- `2` — `scan`: `INCOMPLETE` (scanner gagal/tidak tersedia). `verify`: `VERIFICATION_FAILED` (scanner gagal, regression test gagal, atau muncul kerentanan baru).

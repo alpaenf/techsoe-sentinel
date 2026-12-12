@@ -57,6 +57,7 @@ techsoe-sentinel-core = { path = "crates/techsoe-sentinel-core" }
 techsoe-sentinel-rules = { path = "crates/techsoe-sentinel-rules" }
 techsoe-sentinel-scanners = { path = "crates/techsoe-sentinel-scanners" }
 techsoe-sentinel-remediation = { path = "crates/techsoe-sentinel-remediation" }
+techsoe-sentinel-verification = { path = "crates/techsoe-sentinel-verification" }
 techsoe-sentinel-report = { path = "crates/techsoe-sentinel-report" }
 
 [dev-dependencies]
@@ -73,3 +74,7 @@ path = "tests/integration/scanner_tests.rs"
 [[test]]
 name = "remediation"
 path = "tests/integration/remediation_tests.rs"
+
+[[test]]
+name = "verification"
+path = "tests/regression/verification_tests.rs"
