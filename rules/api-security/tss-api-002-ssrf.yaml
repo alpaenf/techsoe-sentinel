@@ -1,0 +1,35 @@
+id: TSS-API-002
+title: Server-Side Request Forgery (SSRF) Prevention
+category: api-security
+severity: high
+confidence: medium
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A10"
+  cwe: "CWE-918"
+  nist_ssdf: "PW.8"
+description: >
+  Detect server-side HTTP requests initiated using unvalidated user-controlled
+  URLs, risking access to internal networks or cloud metadata endpoints.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/api-security.yaml
+  automated: true
+remediation:
+  strategy: outbound-url-allowlist
+  instruction: >
+    Validate outbound URL schemes (HTTPS only), enforce an allowlist of trusted
+    destinations, and block private/loopback/link-local IP ranges after DNS resolution.
+  references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Add test confirming requests to 127.0.0.1 and 169.254.169.254 are rejected.
+    - Re-run verification scan.

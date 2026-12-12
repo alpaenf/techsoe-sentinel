@@ -1,0 +1,32 @@
+id: TSS-INP-005
+title: Server-Side Template Injection (SSTI) Prevention
+category: input-validation
+severity: critical
+confidence: high
+languages:
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A03"
+  cwe: "CWE-1336"
+  nist_ssdf: "PW.8"
+description: >
+  Detect rendering untrusted user input directly as a server-side template
+  string, risking arbitrary code execution on the server.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/input-validation.yaml
+  automated: true
+remediation:
+  strategy: static-templates-with-context-data
+  instruction: >
+    Load templates strictly from static trusted files and pass user-controlled
+    values only as auto-escaped template context variables.
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Add test verifying template expressions such as '{{7*7}}' render literally rather than evaluating.
+    - Re-run verification scan.

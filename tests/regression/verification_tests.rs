@@ -7,7 +7,9 @@ use techsoe_sentinel_core::{
     SentinelConfig, Severity, StandardsReference, VerificationStatus,
 };
 use techsoe_sentinel_rules::RuleEngine;
-use techsoe_sentinel_scanners::{ScannerAdapter, ScannerContext, ScannerOrchestrator, ScannerOutput};
+use techsoe_sentinel_scanners::{
+    ScannerAdapter, ScannerContext, ScannerOrchestrator, ScannerOutput,
+};
 use techsoe_sentinel_verification::{
     append_history, compare_reports, load_history, render_verification_json,
     render_verification_terminal, save_verification_report, verify_with_orchestrator,
@@ -96,7 +98,8 @@ fn end_to_end_remediation_verification_workflow_and_history() {
     let fixture_dir = repo_root.join("tests/fixtures/vulnerable-app");
     let rules = RuleEngine::load_from_path(&repo_root.join("rules")).unwrap();
     let discovery = discover_project(&fixture_dir, &DiscoveryOptions::default()).unwrap();
-    let config = SentinelConfig::for_project("vulnerable-app", discovery.detected_languages.clone());
+    let config =
+        SentinelConfig::for_project("vulnerable-app", discovery.detected_languages.clone());
 
     let ctx = ScannerContext {
         target_path: &fixture_dir,
@@ -107,7 +110,13 @@ fn end_to_end_remediation_verification_workflow_and_history() {
         language_filter: None,
     };
 
-    let f_sqli = finding("tss-f-sqli", "TSS-DB-001", "login.php", 9, Severity::Critical);
+    let f_sqli = finding(
+        "tss-f-sqli",
+        "TSS-DB-001",
+        "login.php",
+        9,
+        Severity::Critical,
+    );
     let f_xss = finding("tss-f-xss", "TSS-XSS-001", "login.php", 11, Severity::High);
     let baseline = baseline_report(vec![f_sqli.clone(), f_xss.clone()]);
 

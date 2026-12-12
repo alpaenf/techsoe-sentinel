@@ -1,0 +1,34 @@
+id: TSS-CRY-002
+title: Cryptographically Secure Random Number Generation
+category: cryptography
+severity: medium
+confidence: medium
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A02"
+  cwe: "CWE-338"
+  nist_ssdf: "PW.8"
+description: >
+  Detect use of predictable non-cryptographic pseudo-random generators
+  (Math.random, random.random, mt_rand) in code that may generate tokens or secrets.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/weak-crypto.yaml
+  automated: true
+remediation:
+  strategy: use-csprng
+  instruction: >
+    Use a cryptographically secure random generator (crypto.randomBytes,
+    secrets.token_urlsafe, or PHP random_bytes/random_int) for all tokens,
+    session IDs, password reset codes, and cryptographic nonces.
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Confirm CSPRNG APIs are used for all security-sensitive random values.
+    - Re-run verification scan.

@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-12
+
 ### Added
+- **Phase 5 — Public Release Preparation**:
+  - Expanded built-in security ruleset to **30 validated `TSS-*` rules** across Authentication, Authorization, Database, API Security, Input Validation, File Upload, Cryptography, Secrets, Session Management, Configuration, Infrastructure, and Logging.
+  - Complete Semgrep integration rules (`integrations/semgrep/`) and Gitleaks configuration (`integrations/gitleaks/gitleaks.toml`) backing all 30 rules.
+  - International security standards mappings under `standards/` (OWASP ASVS 5.0.0, OWASP Top 10 2021, MITRE CWE, NIST SSDF 1.1).
+  - GitHub Actions CI workflow (`.github/workflows/ci.yml`: `rustfmt`, `clippy`, Windows/Linux/macOS tests, CLI rules validation) and cross-platform Release workflow (`.github/workflows/release.yml` for Windows x86_64, Linux x86_64/ARM64, macOS ARM64/x86_64 with SHA256 checksums).
+  - Complete public release documentation (`README.md`, `docs/architecture.md`, `docs/installation.md`, `docs/security-rules.md`, `docs/benchmark.md`) and `crates.io` package metadata.
 - **Phase 4 — Verification Engine**:
   - Re-scan verification engine (`techsoe-sentinel-verification`) comparing baseline vs. post-fix findings (`resolved`, `remaining`, `newly_introduced`).
   - Strict verification status determination (`VERIFIED`, `PARTIALLY_VERIFIED`, `NOT_RESOLVED`, `VERIFICATION_FAILED`) that never reports `VERIFIED` on scanner failure, regression test failure, or newly introduced vulnerabilities.

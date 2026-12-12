@@ -179,7 +179,10 @@ impl ScannerAdapter for SemgrepAdapter {
 }
 
 /// Parses raw Semgrep JSON output into normalized TechSoe Sentinel `Finding` records.
-pub fn parse_semgrep_json(raw_json: &str, target_root: &Path) -> Result<(Vec<Finding>, Vec<String>)> {
+pub fn parse_semgrep_json(
+    raw_json: &str,
+    target_root: &Path,
+) -> Result<(Vec<Finding>, Vec<String>)> {
     let report: SemgrepRawReport =
         serde_json::from_str(raw_json).map_err(|err| ScannerError::ParseOutput {
             scanner: "semgrep".to_string(),
@@ -198,9 +201,8 @@ pub fn parse_semgrep_json(raw_json: &str, target_root: &Path) -> Result<(Vec<Fin
             .or_else(|| extract_tss_rule_id(&item.check_id))
             .unwrap_or_else(|| item.check_id.clone());
 
-        let severity = map_semgrep_severity(
-            meta.severity.as_deref().unwrap_or(&item.extra.severity),
-        );
+        let severity =
+            map_semgrep_severity(meta.severity.as_deref().unwrap_or(&item.extra.severity));
         let confidence = map_semgrep_confidence(meta.confidence.as_deref());
         let category = meta
             .category
@@ -391,8 +393,7 @@ mod tests {
 
     #[test]
     fn parses_semgrep_json_into_normalized_findings() {
-        let (findings, errors) =
-            parse_semgrep_json(SAMPLE_SEMGREP_JSON, Path::new(".")).unwrap();
+        let (findings, errors) = parse_semgrep_json(SAMPLE_SEMGREP_JSON, Path::new(".")).unwrap();
         assert!(errors.is_empty());
         assert_eq!(findings.len(), 1);
 
@@ -410,8 +411,7 @@ mod tests {
     #[test]
     fn missing_semgrep_binary_returns_unavailable_status() {
         let mut config = SentinelConfig::default();
-        config.scanners.semgrep.binary_path =
-            Some(PathBuf::from("nonexistent-semgrep-binary-xyz"));
+        config.scanners.semgrep.binary_path = Some(PathBuf::from("nonexistent-semgrep-binary-xyz"));
 
         let discovery = ProjectDiscoveryReport {
             root: PathBuf::from("."),

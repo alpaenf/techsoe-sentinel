@@ -1,0 +1,32 @@
+id: TSS-DB-002
+title: NoSQL Injection Prevention
+category: database-security
+severity: critical
+confidence: medium
+languages:
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A03"
+  cwe: "CWE-943"
+  nist_ssdf: "PW.8"
+description: >
+  Detect raw request payloads passed directly into NoSQL query selectors where
+  attacker-controlled query operators (e.g., $ne, $gt, $where) can alter logic.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/database-security.yaml
+  automated: true
+remediation:
+  strategy: strict-schema-validation
+  instruction: >
+    Validate input types strictly (ensuring scalar strings/numbers where expected)
+    and construct NoSQL filters with explicit allowlisted keys instead of raw request objects.
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - 'Add test passing NoSQL operator objects (e.g., {"$ne": null}) and confirm rejection.'
+    - Re-run verification scan.

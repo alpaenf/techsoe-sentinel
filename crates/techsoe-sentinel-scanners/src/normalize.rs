@@ -5,12 +5,7 @@ use techsoe_sentinel_rules::RuleEngine;
 
 /// Computes a deterministic 64-bit FNV-1a fingerprint ID for finding deduplication
 /// and cross-scan comparison (Phase 4 verification).
-pub fn compute_fingerprint(
-    rule_id: &str,
-    path: &Path,
-    start_line: u32,
-    scanner: &str,
-) -> String {
+pub fn compute_fingerprint(rule_id: &str, path: &Path, start_line: u32, scanner: &str) -> String {
     let normalized_path = path.to_string_lossy().replace('\\', "/");
     let input = format!(
         "{}|{}|{}|{}",

@@ -144,7 +144,8 @@ fn full_scanner_pipeline_enriches_redacts_classifies_and_exports_reports() {
     let fixture_dir = repo_root.join("tests/fixtures/vulnerable-app");
     let rules = RuleEngine::load_from_path(&repo_root.join("rules")).unwrap();
     let discovery = discover_project(&fixture_dir, &DiscoveryOptions::default()).unwrap();
-    let config = SentinelConfig::for_project("vulnerable-app", discovery.detected_languages.clone());
+    let config =
+        SentinelConfig::for_project("vulnerable-app", discovery.detected_languages.clone());
 
     let ctx = ScannerContext {
         target_path: &fixture_dir,
@@ -201,7 +202,8 @@ fn missing_external_scanners_produce_incomplete_not_clean() {
     let rules = RuleEngine::load_from_path(&repo_root.join("rules")).unwrap();
     let discovery = discover_project(&fixture_dir, &DiscoveryOptions::default()).unwrap();
 
-    let mut config = SentinelConfig::for_project("sample-app", discovery.detected_languages.clone());
+    let mut config =
+        SentinelConfig::for_project("sample-app", discovery.detected_languages.clone());
     config.scanners.semgrep.binary_path = Some(PathBuf::from("missing-semgrep-bin-xyz"));
     config.scanners.gitleaks.binary_path = Some(PathBuf::from("missing-gitleaks-bin-xyz"));
 

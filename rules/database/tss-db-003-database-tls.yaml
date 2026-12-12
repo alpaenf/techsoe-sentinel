@@ -1,0 +1,33 @@
+id: TSS-DB-003
+title: Database Connection TLS Enforcement
+category: database-security
+severity: medium
+confidence: high
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A02"
+  cwe: "CWE-319"
+  nist_ssdf: "PW.9"
+description: >
+  Detect database connection configurations where TLS/SSL encryption is
+  explicitly disabled, exposing credentials and queries in cleartext.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/database-security.yaml
+  automated: true
+remediation:
+  strategy: require-database-tls
+  instruction: >
+    Enable TLS encryption with certificate verification on database connections
+    (e.g., sslmode=verify-full or ssl: { rejectUnauthorized: true }).
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Confirm production database configuration enforces TLS encryption.
+    - Re-run verification scan.

@@ -14,7 +14,11 @@ pub fn render_terminal(report: &SecurityReport) -> String {
         .collect();
 
     let _ = writeln!(out, "Project         : {}", report.metadata.project_name);
-    let _ = writeln!(out, "Target          : {}", report.metadata.target_path.display());
+    let _ = writeln!(
+        out,
+        "Target          : {}",
+        report.metadata.target_path.display()
+    );
     let _ = writeln!(
         out,
         "Version         : TechSoe Sentinel v{} (ruleset v{})",
@@ -67,7 +71,11 @@ pub fn render_terminal(report: &SecurityReport) -> String {
     }
 
     let dist = &report.severity_distribution;
-    let _ = writeln!(out, "\nSeverity Summary (Total: {}):", report.total_findings);
+    let _ = writeln!(
+        out,
+        "\nSeverity Summary (Total: {}):",
+        report.total_findings
+    );
     let _ = writeln!(
         out,
         "  CRITICAL: {} | HIGH: {} | MEDIUM: {} | LOW: {} | INFO: {}",

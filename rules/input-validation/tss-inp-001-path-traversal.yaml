@@ -1,0 +1,35 @@
+id: TSS-INP-001
+title: Path Traversal Prevention
+category: input-validation
+severity: high
+confidence: high
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A01"
+  cwe: "CWE-22"
+  nist_ssdf: "PW.8"
+description: >
+  Detect untrusted user input concatenated into filesystem read/write paths
+  without canonicalization and base-directory boundary validation.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/input-validation.yaml
+  automated: true
+remediation:
+  strategy: canonicalize-and-contain-path
+  instruction: >
+    Resolve the canonical path (realpath/path.resolve) and verify that the
+    resulting path starts with the canonical base directory before accessing the file.
+  references:
+    - https://owasp.org/www-community/attacks/Path_Traversal
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Add test passing '../' traversal segments and confirm access is rejected.
+    - Re-run verification scan.

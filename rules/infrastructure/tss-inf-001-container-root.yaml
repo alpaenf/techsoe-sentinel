@@ -1,0 +1,33 @@
+id: TSS-INF-001
+title: Non-Root Container Execution
+category: infrastructure-security
+severity: medium
+confidence: high
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A05"
+  cwe: "CWE-250"
+  nist_ssdf: "PW.9"
+description: >
+  Detect container build definitions running application processes as root,
+  increasing blast radius if a container escape or code execution occurs.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/infrastructure.yaml
+  automated: true
+remediation:
+  strategy: least-privilege-container-user
+  instruction: >
+    Create a dedicated unprivileged user and group in the Dockerfile and switch
+    to it with a non-root `USER` instruction before `CMD` or `ENTRYPOINT`.
+verification:
+  required: true
+  regression_test: false
+  checklist:
+    - Confirm container runtime executes as a non-root UID.
+    - Re-run verification scan.

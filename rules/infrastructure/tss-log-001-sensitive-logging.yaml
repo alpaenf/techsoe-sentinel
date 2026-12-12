@@ -1,0 +1,35 @@
+id: TSS-LOG-001
+title: Sensitive Information Exposure in Logs
+category: logging-security
+severity: medium
+confidence: medium
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A09"
+  cwe: "CWE-532"
+  nist_ssdf: "PW.8"
+description: >
+  Detect logging statements that may write passwords, access tokens, or
+  sensitive user secrets into application logs.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/infrastructure.yaml
+  automated: true
+remediation:
+  strategy: sanitize-and-redact-logs
+  instruction: >
+    Never log raw passwords, session tokens, or API keys. Apply structured
+    logging with explicit field allowlists or automated secret redaction filters.
+  references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Add unit test verifying sensitive fields are omitted or masked in log output.
+    - Re-run verification scan.

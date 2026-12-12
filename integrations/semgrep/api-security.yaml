@@ -1,0 +1,60 @@
+rules:
+  - id: tss-api-002-ssrf-unvalidated-url
+    languages: [javascript, typescript, python, php]
+    severity: ERROR
+    message: >
+      Potential Server-Side Request Forgery (SSRF): outbound HTTP request made
+      to a user-controlled URL without host/IP allowlist validation.
+    metadata:
+      tss_id: TSS-API-002
+      title: Server-Side Request Forgery (SSRF) Prevention
+      severity: high
+      confidence: MEDIUM
+      category: api-security
+      cwe: ["CWE-918"]
+      owasp: ["2021-A10"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: fetch($REQ.query.$K)
+      - pattern: axios.get($REQ.body.$K)
+      - pattern: requests.get(request.args.get($K))
+      - pattern: file_get_contents($_GET[$K])
+
+  - id: tss-api-003-csrf-disabled
+    languages: [python, php, javascript, typescript]
+    severity: WARNING
+    message: >
+      CSRF protection appears explicitly disabled or exempted. Ensure state-changing
+      endpoints enforce anti-CSRF tokens or SameSite cookie protections.
+    metadata:
+      tss_id: TSS-API-003
+      title: Cross-Site Request Forgery (CSRF) Protection
+      severity: high
+      confidence: MEDIUM
+      category: api-security
+      cwe: ["CWE-352"]
+      owasp: ["2021-A04"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: "@csrf_exempt"
+      - pattern: "WTF_CSRF_ENABLED = False"
+
+  - id: tss-api-004-graphql-introspection
+    languages: [javascript, typescript, python]
+    severity: WARNING
+    message: >
+      GraphQL introspection explicitly enabled. Disable introspection in
+      production deployments to reduce API schema exposure.
+    metadata:
+      tss_id: TSS-API-004
+      title: GraphQL Introspection Hardening
+      severity: low
+      confidence: HIGH
+      category: api-security
+      cwe: ["CWE-200"]
+      owasp: ["2021-A05"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.9"
+    pattern: "{ ..., introspection: true, ... }"

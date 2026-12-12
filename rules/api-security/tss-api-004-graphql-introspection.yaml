@@ -1,0 +1,32 @@
+id: TSS-API-004
+title: GraphQL Introspection Hardening
+category: api-security
+severity: low
+confidence: high
+languages:
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A05"
+  cwe: "CWE-200"
+  nist_ssdf: "PW.9"
+description: >
+  Detect GraphQL servers with schema introspection unconditionally enabled,
+  exposing full API schema metadata in production environments.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/api-security.yaml
+  automated: true
+remediation:
+  strategy: disable-production-introspection
+  instruction: >
+    Disable GraphQL introspection by default in production environments and
+    gate it strictly behind non-production environment flags.
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Confirm introspection queries are disabled when running in production mode.
+    - Re-run verification scan.

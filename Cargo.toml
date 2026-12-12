@@ -34,6 +34,9 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 [package]
 name = "techsoe-sentinel"
 description = "Security Scanner & AI Remediation Toolkit — A Security Product by TechSoe"
+readme = "README.md"
+keywords = ["security", "sast", "scanner", "remediation", "cli"]
+categories = ["command-line-utilities", "development-tools"]
 version.workspace = true
 edition.workspace = true
 authors.workspace = true

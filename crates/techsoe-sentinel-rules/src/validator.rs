@@ -40,14 +40,10 @@ pub fn validate_rule(rule: &SecurityRule, source_path: &Path) -> Result<()> {
     // PRD Section 10: Rules without detection logic must not be claimed as automated detection rules.
     if rule.detection.automated {
         if rule.detection.engine == DetectionEngine::Manual {
-            return fail(
-                "detection.engine 'manual' cannot have detection.automated = true",
-            );
+            return fail("detection.engine 'manual' cannot have detection.automated = true");
         }
         if !rule.detection.has_detection_logic() {
-            return fail(
-                "automated rules must define detection.rule_file or detection.pattern",
-            );
+            return fail("automated rules must define detection.rule_file or detection.pattern");
         }
     }
 

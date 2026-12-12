@@ -1,0 +1,33 @@
+id: TSS-AUTHZ-003
+title: Open Redirect Prevention
+category: authorization-security
+severity: medium
+confidence: high
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A01"
+  cwe: "CWE-601"
+  nist_ssdf: "PW.8"
+description: >
+  Detect HTTP redirects constructed directly from unvalidated user input,
+  which attackers can abuse in phishing and token-theft flows.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/authorization.yaml
+  automated: true
+remediation:
+  strategy: validate-redirect-target
+  instruction: >
+    Restrict redirect targets to validated relative paths or an explicit allowlist
+    of trusted hostnames. Reject scheme-relative URLs such as '//evil.example'.
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Confirm external redirect URLs are rejected or replaced with a safe default path.
+    - Re-run verification scan.

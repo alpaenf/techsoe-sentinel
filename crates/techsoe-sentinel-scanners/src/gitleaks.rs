@@ -149,7 +149,11 @@ impl ScannerAdapter for GitleaksAdapter {
             }
         };
 
-        match parse_gitleaks_json(&raw_json, ctx.target_path, ctx.config.reporting.redact_secrets) {
+        match parse_gitleaks_json(
+            &raw_json,
+            ctx.target_path,
+            ctx.config.reporting.redact_secrets,
+        ) {
             Ok(mut findings) => {
                 if let Some(required_lang) = ctx.language_filter {
                     findings.retain(|f| {
@@ -311,8 +315,7 @@ mod tests {
 
     #[test]
     fn parses_gitleaks_json_and_redacts_secret_value() {
-        let findings =
-            parse_gitleaks_json(SAMPLE_GITLEAKS_JSON, Path::new("."), true).unwrap();
+        let findings = parse_gitleaks_json(SAMPLE_GITLEAKS_JSON, Path::new("."), true).unwrap();
         assert_eq!(findings.len(), 1);
 
         let f = &findings[0];
@@ -329,9 +332,15 @@ mod tests {
 
     #[test]
     fn handles_empty_or_null_gitleaks_output() {
-        assert!(parse_gitleaks_json("", Path::new("."), true).unwrap().is_empty());
-        assert!(parse_gitleaks_json("null", Path::new("."), true).unwrap().is_empty());
-        assert!(parse_gitleaks_json("[]", Path::new("."), true).unwrap().is_empty());
+        assert!(parse_gitleaks_json("", Path::new("."), true)
+            .unwrap()
+            .is_empty());
+        assert!(parse_gitleaks_json("null", Path::new("."), true)
+            .unwrap()
+            .is_empty());
+        assert!(parse_gitleaks_json("[]", Path::new("."), true)
+            .unwrap()
+            .is_empty());
     }
 
     #[test]

@@ -2,9 +2,7 @@ use std::path::PathBuf;
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use techsoe_sentinel_core::{
-    Finding, ScanOutcome, ScannerRunSummary, VerificationStatus,
-};
+use techsoe_sentinel_core::{Finding, ScanOutcome, ScannerRunSummary, VerificationStatus};
 
 /// Execution status of an optional user-specified regression test command.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

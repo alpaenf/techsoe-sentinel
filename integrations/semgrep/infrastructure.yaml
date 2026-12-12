@@ -1,0 +1,39 @@
+rules:
+  - id: tss-inf-001-dockerfile-root-user
+    languages: [dockerfile]
+    severity: WARNING
+    message: >
+      Container configured to run as root user. Switch to a dedicated non-root
+      USER before ENTRYPOINT or CMD.
+    metadata:
+      tss_id: TSS-INF-001
+      title: Non-Root Container Execution
+      severity: medium
+      confidence: HIGH
+      category: infrastructure-security
+      cwe: ["CWE-250"]
+      owasp: ["2021-A05"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.9"
+    pattern: USER root
+
+  - id: tss-log-001-sensitive-data-in-logs
+    languages: [php, javascript, typescript, python]
+    severity: WARNING
+    message: >
+      Potential logging of sensitive credential or token material. Redact or
+      omit passwords, tokens, and secrets before writing log entries.
+    metadata:
+      tss_id: TSS-LOG-001
+      title: Sensitive Information Exposure in Logs
+      severity: medium
+      confidence: MEDIUM
+      category: logging-security
+      cwe: ["CWE-532"]
+      owasp: ["2021-A09"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: console.log(..., $REQ.body.password, ...)
+      - pattern: logger.info(..., password, ...)
+      - pattern: error_log($_POST["password"])

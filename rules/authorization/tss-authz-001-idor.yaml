@@ -1,0 +1,35 @@
+id: TSS-AUTHZ-001
+title: Insecure Direct Object Reference (IDOR) Prevention
+category: authorization-security
+severity: high
+confidence: low
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A01"
+  cwe: "CWE-639"
+  nist_ssdf: "PW.8"
+description: >
+  Detect direct data lookups using user-supplied object identifiers without
+  scoping the query to the authenticated principal or verifying ownership.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/authorization.yaml
+  automated: true
+remediation:
+  strategy: enforce-object-level-authorization
+  instruction: >
+    Scope database queries by authenticated user/tenant ID or enforce an
+    explicit authorization policy check before reading or modifying the resource.
+  references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Add authorization test verifying user A cannot access or modify user B's resource.
+    - Re-run verification scan.

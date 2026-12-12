@@ -1,0 +1,33 @@
+id: TSS-INP-002
+title: Insecure Deserialization Prevention
+category: input-validation
+severity: critical
+confidence: high
+languages:
+  - php
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A08"
+  cwe: "CWE-502"
+  nist_ssdf: "PW.8"
+description: >
+  Detect unsafe deserialization of untrusted data via PHP unserialize(),
+  Python pickle.loads(), or unsafe yaml.load(), risking remote code execution.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/input-validation.yaml
+  automated: true
+remediation:
+  strategy: safe-data-interchange-format
+  instruction: >
+    Replace unsafe native object deserialization with JSON or yaml.safe_load()
+    and validate the decoded structure against a strict schema.
+  references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Confirm unsafe deserializer calls are replaced with safe parsers.
+    - Add regression test validating malformed payloads are safely rejected.

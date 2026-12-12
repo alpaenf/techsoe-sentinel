@@ -1,0 +1,33 @@
+id: TSS-INP-003
+title: Dynamic Code Execution (Eval Injection) Prevention
+category: input-validation
+severity: critical
+confidence: high
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A03"
+  cwe: "CWE-95"
+  nist_ssdf: "PW.8"
+description: >
+  Detect dynamic code evaluation via eval() or new Function() that can lead
+  to arbitrary code execution when reachable by untrusted input.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/input-validation.yaml
+  automated: true
+remediation:
+  strategy: eliminate-dynamic-eval
+  instruction: >
+    Remove eval() and Function constructor usage. Use JSON.parse, safe
+    expression evaluators, or explicit allowlisted dispatch tables instead.
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Confirm eval/dynamic code execution calls are eliminated.
+    - Run unit tests covering valid and invalid inputs.

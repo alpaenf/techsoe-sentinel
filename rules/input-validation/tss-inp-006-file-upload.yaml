@@ -1,0 +1,36 @@
+id: TSS-INP-006
+title: Unrestricted File Upload Hardening
+category: file-upload-security
+severity: high
+confidence: medium
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A04"
+  cwe: "CWE-434"
+  nist_ssdf: "PW.8"
+description: >
+  Detect uploaded files saved directly using client-supplied filenames without
+  strict MIME/extension allowlisting, size limits, and randomized storage names.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/input-validation.yaml
+  automated: true
+remediation:
+  strategy: validate-and-randomize-uploads
+  instruction: >
+    Validate file extension and magic bytes against a strict allowlist, enforce
+    size limits, generate random server-side filenames, and store uploads outside
+    executable web roots.
+  references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Verify executable extensions (e.g., .php, .phtml, .sh) are rejected on upload.
+    - Re-run verification scan.

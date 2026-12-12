@@ -1,0 +1,62 @@
+rules:
+  - id: tss-authz-001-idor-direct-object-lookup
+    languages: [php, javascript, typescript, python]
+    severity: WARNING
+    message: >
+      Direct object lookup using unverified request parameter ID. Verify
+      object ownership and authorization before returning or mutating records.
+    metadata:
+      tss_id: TSS-AUTHZ-001
+      title: Insecure Direct Object Reference (IDOR) Prevention
+      severity: high
+      confidence: LOW
+      category: authorization-security
+      cwe: ["CWE-639"]
+      owasp: ["2021-A01"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: $MODEL.findById($REQ.params.id)
+      - pattern: $MODEL.findByPk($REQ.params.id)
+
+  - id: tss-authz-002-mass-assignment
+    languages: [php, javascript, typescript, python]
+    severity: WARNING
+    message: >
+      Potential mass assignment: entire request body passed directly to model
+      create/update without field allowlisting.
+    metadata:
+      tss_id: TSS-AUTHZ-002
+      title: Mass Assignment Prevention
+      severity: high
+      confidence: MEDIUM
+      category: authorization-security
+      cwe: ["CWE-915"]
+      owasp: ["2021-A01"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: $MODEL.create($REQ.body)
+      - pattern: $MODEL.update($REQ.body, ...)
+      - pattern: $USER->fill($REQUEST->all())
+
+  - id: tss-authz-003-open-redirect
+    languages: [php, javascript, typescript, python]
+    severity: WARNING
+    message: >
+      Potential Open Redirect: redirecting directly to user-controlled input
+      without validating against a trusted allowlist or relative path check.
+    metadata:
+      tss_id: TSS-AUTHZ-003
+      title: Open Redirect Prevention
+      severity: medium
+      confidence: HIGH
+      category: authorization-security
+      cwe: ["CWE-601"]
+      owasp: ["2021-A01"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: $RES.redirect($REQ.query.$KEY)
+      - pattern: header("Location: " . $_GET[$K])
+      - pattern: redirect(request.args.get($K))

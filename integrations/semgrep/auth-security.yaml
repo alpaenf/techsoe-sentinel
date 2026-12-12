@@ -1,0 +1,61 @@
+rules:
+  - id: tss-auth-002-plaintext-password-comparison
+    languages: [php, javascript, typescript, python]
+    severity: ERROR
+    message: >
+      Potential plaintext password comparison detected. Store and compare
+      passwords using strong salted hashing (Argon2id/bcrypt) and constant-time comparison.
+    metadata:
+      tss_id: TSS-AUTH-002
+      title: Plaintext Password Storage or Comparison
+      severity: critical
+      confidence: MEDIUM
+      category: authentication-security
+      cwe: ["CWE-256"]
+      owasp: ["2021-A02"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: $USER.password == $INPUT
+      - pattern: $USER.password === $INPUT
+      - pattern: $ROW["password"] == $_POST[$K]
+
+  - id: tss-auth-003-insecure-cookie-flags
+    languages: [php, javascript, typescript, python]
+    severity: WARNING
+    message: >
+      Session or authentication cookie configured with Secure or HttpOnly disabled.
+    metadata:
+      tss_id: TSS-AUTH-003
+      title: Weak Session Cookie Security Flags
+      severity: medium
+      confidence: HIGH
+      category: session-management
+      cwe: ["CWE-614"]
+      owasp: ["2021-A07"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.9"
+    pattern-either:
+      - pattern: $RES.cookie($NAME, $VAL, { ..., httpOnly: false, ... })
+      - pattern: $RES.cookie($NAME, $VAL, { ..., secure: false, ... })
+      - pattern: setcookie($NAME, $VAL, $EXP, $PATH, $DOM, false, false)
+
+  - id: tss-auth-004-default-admin-credentials
+    languages: [php, javascript, typescript, python]
+    severity: ERROR
+    message: >
+      Potential hardcoded default admin password detected in authentication logic.
+    metadata:
+      tss_id: TSS-AUTH-004
+      title: Hardcoded Default Administrative Credentials
+      severity: critical
+      confidence: HIGH
+      category: authentication-security
+      cwe: ["CWE-798"]
+      owasp: ["2021-A07"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PS.1"
+    pattern-either:
+      - pattern: $PASS == "admin123"
+      - pattern: $PASS === "admin123"
+      - pattern: $PASS == "password"

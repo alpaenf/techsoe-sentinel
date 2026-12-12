@@ -1,0 +1,33 @@
+id: TSS-CRY-003
+title: TLS Certificate Verification Enforcement
+category: cryptography
+severity: high
+confidence: high
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A02"
+  cwe: "CWE-295"
+  nist_ssdf: "PW.9"
+description: >
+  Detect outbound HTTPS/TLS clients explicitly disabling certificate
+  verification (verify=False, rejectUnauthorized: false, CURLOPT_SSL_VERIFYPEER=false).
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/weak-crypto.yaml
+  automated: true
+remediation:
+  strategy: enforce-tls-verification
+  instruction: >
+    Enable full TLS certificate and hostname verification on all outbound
+    connections and configure trusted CA bundles when connecting to internal services.
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Confirm certificate verification flags are enabled by default.
+    - Re-run verification scan.

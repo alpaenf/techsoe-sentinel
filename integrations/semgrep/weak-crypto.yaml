@@ -56,3 +56,45 @@ rules:
     pattern-either:
       - pattern: crypto.createHash("md5")
       - pattern: crypto.createHash("sha1")
+
+  - id: tss-cry-002-insecure-randomness
+    languages: [javascript, typescript, python, php]
+    severity: WARNING
+    message: >
+      Non-cryptographic PRNG detected. Use crypto.randomBytes(), secrets.token_hex(),
+      or random_bytes() when generating security tokens, keys, or nonces.
+    metadata:
+      tss_id: TSS-CRY-002
+      title: Cryptographically Secure Random Number Generation
+      severity: medium
+      confidence: MEDIUM
+      category: cryptography
+      cwe: ["CWE-338"]
+      owasp: ["2021-A02"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: Math.random()
+      - pattern: random.random()
+      - pattern: mt_rand(...)
+
+  - id: tss-cry-003-disabled-tls-verification
+    languages: [javascript, typescript, python, php]
+    severity: ERROR
+    message: >
+      TLS certificate verification explicitly disabled. Enforce certificate
+      validation to prevent man-in-the-middle attacks.
+    metadata:
+      tss_id: TSS-CRY-003
+      title: TLS Certificate Verification Enforcement
+      severity: high
+      confidence: HIGH
+      category: cryptography
+      cwe: ["CWE-295"]
+      owasp: ["2021-A02"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.9"
+    pattern-either:
+      - pattern: requests.$METHOD(..., verify=False, ...)
+      - pattern: "{ ..., rejectUnauthorized: false, ... }"
+      - pattern: curl_setopt($CH, CURLOPT_SSL_VERIFYPEER, false)

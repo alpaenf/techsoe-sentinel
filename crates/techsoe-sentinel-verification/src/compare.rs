@@ -1,14 +1,10 @@
 use std::collections::HashMap;
 
 use chrono::Utc;
-use techsoe_sentinel_core::{
-    branding, Finding, ScanOutcome, SecurityReport, VerificationStatus,
-};
+use techsoe_sentinel_core::{branding, Finding, ScanOutcome, SecurityReport, VerificationStatus};
 use techsoe_sentinel_scanners::{ScannerContext, ScannerOrchestrator};
 
-use crate::model::{
-    FindingDiff, RegressionTestResult, RegressionTestStatus, VerificationReport,
-};
+use crate::model::{FindingDiff, RegressionTestResult, RegressionTestStatus, VerificationReport};
 
 /// Re-scans the target using `orchestrator` and compares the fresh scan against `baseline`.
 pub fn verify_with_orchestrator(
@@ -77,8 +73,7 @@ pub fn compare_reports(
         newly_introduced,
     };
 
-    let scanner_failed =
-        rescan.has_scanner_failures() || rescan.outcome == ScanOutcome::Incomplete;
+    let scanner_failed = rescan.has_scanner_failures() || rescan.outcome == ScanOutcome::Incomplete;
     let regression_failed = regression_tests.status == RegressionTestStatus::Failed;
 
     let (status, summary) = determine_status(&diff, scanner_failed, regression_failed);
@@ -343,6 +338,9 @@ mod tests {
 
         let unavailable = make_report(ScannerExecutionStatus::Unavailable, Vec::new());
         let report_unavail = compare_reports(&base, &unavailable, RegressionTestResult::not_run());
-        assert_eq!(report_unavail.status, VerificationStatus::VerificationFailed);
+        assert_eq!(
+            report_unavail.status,
+            VerificationStatus::VerificationFailed
+        );
     }
 }

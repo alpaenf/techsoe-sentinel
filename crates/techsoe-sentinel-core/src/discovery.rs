@@ -158,9 +158,7 @@ fn build_glob_set(patterns: &[String]) -> Result<GlobSet> {
 }
 
 fn is_inside_git_dir(relative_path: &Path) -> bool {
-    relative_path
-        .components()
-        .any(|c| c.as_os_str() == ".git")
+    relative_path.components().any(|c| c.as_os_str() == ".git")
 }
 
 fn is_excluded(glob_set: &GlobSet, relative_path: &Path) -> bool {
@@ -185,7 +183,11 @@ mod tests {
         fs::write(dir.path().join("src/index.php"), "<?php echo 'hi';").unwrap();
         fs::write(dir.path().join("src/app.ts"), "export const x = 1;").unwrap();
         fs::write(dir.path().join("src/helper.py"), "print('ok')").unwrap();
-        fs::write(dir.path().join("node_modules/pkg/index.js"), "module.exports = {};").unwrap();
+        fs::write(
+            dir.path().join("node_modules/pkg/index.js"),
+            "module.exports = {};",
+        )
+        .unwrap();
         fs::write(dir.path().join("vendor/lib/bad.php"), "<?php // excluded").unwrap();
 
         let report = discover_project(dir.path(), &DiscoveryOptions::default()).unwrap();

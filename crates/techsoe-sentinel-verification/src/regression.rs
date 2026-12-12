@@ -9,11 +9,14 @@ const MAX_OUTPUT_EXCERPT_CHARS: usize = 500;
 
 /// Executes an explicit user-provided regression test command directly without invoking
 /// a shell interpreter, preventing shell metacharacter injection (PRD Section 14.5).
-pub fn run_regression_command(command_line: &str, working_dir: &Path) -> Result<RegressionTestResult> {
+pub fn run_regression_command(
+    command_line: &str,
+    working_dir: &Path,
+) -> Result<RegressionTestResult> {
     let tokens = split_command_tokens(command_line)?;
-    let (program, args) = tokens
-        .split_first()
-        .ok_or_else(|| VerificationError::InvalidTestCommand("command cannot be empty".to_string()))?;
+    let (program, args) = tokens.split_first().ok_or_else(|| {
+        VerificationError::InvalidTestCommand("command cannot be empty".to_string())
+    })?;
 
     let started = Instant::now();
     let output = Command::new(program)

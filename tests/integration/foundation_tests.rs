@@ -14,8 +14,8 @@ fn repository_rules_directory_loads_and_validates_cleanly() {
         .expect("all repository YAML security rules must pass schema validation");
 
     assert!(
-        engine.len() >= 8,
-        "expected at least 8 starter rules in rules/, found {}",
+        engine.len() >= 30,
+        "expected at least 30 MVP rules in rules/ (PRD Section 3.2), found {}",
         engine.len()
     );
 
@@ -33,9 +33,17 @@ fn end_to_end_init_discovery_and_rule_matching() {
     fs::create_dir_all(project.path().join("src")).unwrap();
     fs::create_dir_all(project.path().join("node_modules/fake")).unwrap();
 
-    fs::write(project.path().join("src/login.php"), "<?php $u = $_GET['u'];").unwrap();
+    fs::write(
+        project.path().join("src/login.php"),
+        "<?php $u = $_GET['u'];",
+    )
+    .unwrap();
     fs::write(project.path().join("src/api.py"), "def handler(): pass").unwrap();
-    fs::write(project.path().join("node_modules/fake/dep.js"), "var a = 1;").unwrap();
+    fs::write(
+        project.path().join("node_modules/fake/dep.js"),
+        "var a = 1;",
+    )
+    .unwrap();
 
     let discovery = discover_project(project.path(), &DiscoveryOptions::default()).unwrap();
     assert_eq!(discovery.total_files_discovered, 2);

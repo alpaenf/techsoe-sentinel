@@ -371,7 +371,10 @@ mod tests {
 
     #[test]
     fn language_extension_detection_covers_mvp_languages() {
-        assert_eq!(Language::from_path(Path::new("index.php")), Some(Language::Php));
+        assert_eq!(
+            Language::from_path(Path::new("index.php")),
+            Some(Language::Php)
+        );
         assert_eq!(
             Language::from_path(Path::new("app.mjs")),
             Some(Language::JavaScript)

@@ -1,0 +1,124 @@
+rules:
+  - id: tss-inp-001-path-traversal
+    languages: [php, javascript, typescript, python]
+    severity: ERROR
+    message: >
+      Potential Path Traversal: user input concatenated directly into a
+      filesystem path. Canonicalize and validate paths remain inside a base directory.
+    metadata:
+      tss_id: TSS-INP-001
+      title: Path Traversal Prevention
+      severity: high
+      confidence: HIGH
+      category: input-validation
+      cwe: ["CWE-22"]
+      owasp: ["2021-A01"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: fs.readFile($BASE + $REQ.query.$K, ...)
+      - pattern: fs.readFileSync($BASE + $REQ.params.$K, ...)
+      - pattern: file_get_contents("..." . $_GET[$K])
+      - pattern: open($BASE + request.args.get($K), ...)
+
+  - id: tss-inp-002-unsafe-deserialization
+    languages: [php, python]
+    severity: ERROR
+    message: >
+      Unsafe deserialization detected (unserialize/pickle/yaml.load). Use
+      safe data interchange formats like JSON or yaml.safe_load().
+    metadata:
+      tss_id: TSS-INP-002
+      title: Insecure Deserialization Prevention
+      severity: critical
+      confidence: HIGH
+      category: input-validation
+      cwe: ["CWE-502"]
+      owasp: ["2021-A08"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: unserialize($_GET[$K])
+      - pattern: unserialize($_POST[$K])
+      - pattern: pickle.loads($DATA)
+      - pattern: yaml.load($DATA)
+
+  - id: tss-inp-003-eval-code-injection
+    languages: [php, javascript, typescript, python]
+    severity: ERROR
+    message: >
+      Dynamic code execution via eval() or Function() detected. Replace with
+      safe parsers or explicit dispatch logic.
+    metadata:
+      tss_id: TSS-INP-003
+      title: Dynamic Code Execution (Eval Injection) Prevention
+      severity: critical
+      confidence: HIGH
+      category: input-validation
+      cwe: ["CWE-95"]
+      owasp: ["2021-A03"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: eval($INPUT)
+      - pattern: new Function($INPUT)
+
+  - id: tss-inp-004-xxe-external-entities
+    languages: [php, python]
+    severity: ERROR
+    message: >
+      XML parser configured with external entity resolution enabled (XXE risk).
+      Disable external entities and DTD resolution.
+    metadata:
+      tss_id: TSS-INP-004
+      title: XML External Entity (XXE) Prevention
+      severity: high
+      confidence: HIGH
+      category: input-validation
+      cwe: ["CWE-611"]
+      owasp: ["2021-A05"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: simplexml_load_string($XML, ..., LIBXML_NOENT, ...)
+      - pattern: etree.XMLParser(..., resolve_entities=True, ...)
+
+  - id: tss-inp-005-ssti-template-injection
+    languages: [python, javascript, typescript]
+    severity: ERROR
+    message: >
+      Potential Server-Side Template Injection (SSTI): rendering untrusted input
+      as a template string. Pass untrusted data strictly as template context variables.
+    metadata:
+      tss_id: TSS-INP-005
+      title: Server-Side Template Injection (SSTI) Prevention
+      severity: critical
+      confidence: HIGH
+      category: input-validation
+      cwe: ["CWE-1336"]
+      owasp: ["2021-A03"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: render_template_string($INPUT, ...)
+      - pattern: jinja2.Template($INPUT).render(...)
+
+  - id: tss-inp-006-unrestricted-file-upload
+    languages: [php, javascript, typescript, python]
+    severity: WARNING
+    message: >
+      Uploaded file stored using original client-supplied filename without
+      extension allowlisting and safe random filename generation.
+    metadata:
+      tss_id: TSS-INP-006
+      title: Unrestricted File Upload Hardening
+      severity: high
+      confidence: MEDIUM
+      category: file-upload-security
+      cwe: ["CWE-434"]
+      owasp: ["2021-A04"]
+      owasp_asvs: "5.0.0"
+      nist_ssdf: "PW.8"
+    pattern-either:
+      - pattern: move_uploaded_file($_FILES[$K]["tmp_name"], "..." . $_FILES[$K]["name"])
+      - pattern: $FILE.save(os.path.join($DIR, $FILE.filename))

@@ -1,0 +1,35 @@
+id: TSS-AUTH-003
+title: Weak Session Cookie Security Flags
+category: session-management
+severity: medium
+confidence: high
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A07"
+  cwe: "CWE-614"
+  nist_ssdf: "PW.9"
+description: >
+  Detect session or authentication cookies explicitly configured without
+  HttpOnly or Secure attributes, exposing session identifiers to XSS or network sniffing.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/auth-security.yaml
+  automated: true
+remediation:
+  strategy: harden-session-cookies
+  instruction: >
+    Set HttpOnly=true, Secure=true, and SameSite=Lax or Strict on all session
+    and authentication cookies.
+  references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Verify Set-Cookie headers include HttpOnly, Secure, and SameSite attributes.
+    - Re-run verification scan.

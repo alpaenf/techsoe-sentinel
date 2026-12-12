@@ -25,7 +25,11 @@ fn all_five_agent_template_files_exist_in_repository() {
 
     for rel in expected_templates {
         let full = repo_root.join(rel);
-        assert!(full.exists(), "missing agent template file {}", full.display());
+        assert!(
+            full.exists(),
+            "missing agent template file {}",
+            full.display()
+        );
     }
 }
 

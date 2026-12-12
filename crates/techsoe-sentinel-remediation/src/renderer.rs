@@ -51,7 +51,11 @@ fn mode_label(mode: RemediationMode) -> &'static str {
 
 fn render_universal(plan: &RemediationPlan) -> String {
     let mut out = String::new();
-    write_header(&mut out, plan, "Universal Security Remediation Instructions");
+    write_header(
+        &mut out,
+        plan,
+        "Universal Security Remediation Instructions",
+    );
     write_safety_section(&mut out, plan);
     write_items_markdown(&mut out, plan, false);
     write_verification_section(&mut out, plan);
@@ -104,7 +108,11 @@ fn render_cursor(plan: &RemediationPlan) -> String {
 
 fn render_claude_code(plan: &RemediationPlan) -> String {
     let mut out = String::new();
-    write_header(&mut out, plan, "Claude Code Security Remediation Instructions");
+    write_header(
+        &mut out,
+        plan,
+        "Claude Code Security Remediation Instructions",
+    );
     let _ = writeln!(out, "## Claude Code Execution Guidelines\n");
     let _ = writeln!(
         out,
@@ -170,7 +178,11 @@ fn write_header(out: &mut String, plan: &RemediationPlan, heading: &str) {
         plan.agent.as_str()
     );
     let _ = writeln!(out, "- **Remediation Mode**: {}", mode_label(plan.mode));
-    let _ = writeln!(out, "- **Total Findings to Remediate**: {}", plan.total_items);
+    let _ = writeln!(
+        out,
+        "- **Total Findings to Remediate**: {}",
+        plan.total_items
+    );
     let _ = writeln!(
         out,
         "- **Generated At**: {}\n",
@@ -202,12 +214,7 @@ fn write_items_markdown(out: &mut String, plan: &RemediationPlan, cursor_at_refs
     }
 }
 
-fn write_single_item(
-    out: &mut String,
-    index: usize,
-    item: &RemediationItem,
-    cursor_at_refs: bool,
-) {
+fn write_single_item(out: &mut String, index: usize, item: &RemediationItem, cursor_at_refs: bool) {
     let path_str = item.location.path.display().to_string();
     let file_ref = if cursor_at_refs {
         format!("@{path_str}:{}", item.location.start_line)

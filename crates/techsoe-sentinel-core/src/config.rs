@@ -340,10 +340,8 @@ mod tests {
         let dir = tempdir().unwrap();
         let config_path = dir.path().join(DEFAULT_CONFIG_FILENAME);
 
-        let original = SentinelConfig::for_project(
-            "demo-app",
-            vec![Language::Php, Language::TypeScript],
-        );
+        let original =
+            SentinelConfig::for_project("demo-app", vec![Language::Php, Language::TypeScript]);
         original.save(&config_path, false).unwrap();
 
         // Refuses overwrite without --force

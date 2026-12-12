@@ -7,7 +7,5 @@ pub mod validator;
 
 pub use engine::{RuleEngine, RuleFilter, RULESET_VERSION};
 pub use error::{Result, RuleError};
-pub use schema::{
-    DetectionEngine, DetectionSpec, RemediationSpec, SecurityRule, VerificationSpec,
-};
+pub use schema::{DetectionEngine, DetectionSpec, RemediationSpec, SecurityRule, VerificationSpec};
 pub use validator::validate_rule;

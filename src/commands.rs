@@ -165,7 +165,10 @@ pub fn handle_scan(args: ScanArgs, config_override: Option<&Path>) -> Result<Com
     Ok(exit_code)
 }
 
-pub fn handle_explain(args: ExplainArgs, config_override: Option<&Path>) -> Result<CommandExitCode> {
+pub fn handle_explain(
+    args: ExplainArgs,
+    config_override: Option<&Path>,
+) -> Result<CommandExitCode> {
     let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
     let (config, _) = load_config(&cwd, config_override)?;
     let rule_paths = resolve_rule_paths(args.rules.as_deref(), &config);
@@ -256,7 +259,10 @@ pub fn handle_rules(args: RulesArgs, config_override: Option<&Path>) -> Result<C
     }
 }
 
-fn handle_rules_list(args: RulesListArgs, config_override: Option<&Path>) -> Result<CommandExitCode> {
+fn handle_rules_list(
+    args: RulesListArgs,
+    config_override: Option<&Path>,
+) -> Result<CommandExitCode> {
     let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
     let (config, _) = load_config(&cwd, config_override)?;
     let rule_paths = resolve_rule_paths(args.rules.as_deref(), &config);
@@ -401,7 +407,9 @@ pub fn handle_verify(args: VerifyArgs, config_override: Option<&Path>) -> Result
             return Ok(0);
         }
         if history.entries.is_empty() {
-            println!("No verification history recorded yet. Run `techsoe-sentinel verify` after a scan.");
+            println!(
+                "No verification history recorded yet. Run `techsoe-sentinel verify` after a scan."
+            );
             return Ok(0);
         }
         println!(

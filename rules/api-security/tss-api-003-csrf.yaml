@@ -1,0 +1,35 @@
+id: TSS-API-003
+title: Cross-Site Request Forgery (CSRF) Protection
+category: api-security
+severity: high
+confidence: medium
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A04"
+  cwe: "CWE-352"
+  nist_ssdf: "PW.8"
+description: >
+  Detect explicit disabling or exemption of CSRF protection middleware on
+  cookie-authenticated state-changing endpoints.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/api-security.yaml
+  automated: true
+remediation:
+  strategy: enforce-csrf-tokens
+  instruction: >
+    Enable framework CSRF middleware, validate synchronizer tokens on all
+    state-changing requests, and configure SameSite cookie protections.
+  references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Verify state-changing requests without a valid CSRF token return HTTP 403.
+    - Re-run verification scan.

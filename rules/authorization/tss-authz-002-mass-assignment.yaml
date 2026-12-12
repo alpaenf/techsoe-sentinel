@@ -1,0 +1,35 @@
+id: TSS-AUTHZ-002
+title: Mass Assignment Prevention
+category: authorization-security
+severity: high
+confidence: medium
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A01"
+  cwe: "CWE-915"
+  nist_ssdf: "PW.8"
+description: >
+  Detect binding entire untrusted request bodies directly to database models,
+  allowing attackers to overwrite privileged fields such as role or is_admin.
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/authorization.yaml
+  automated: true
+remediation:
+  strategy: explicit-field-allowlist
+  instruction: >
+    Validate and extract only explicitly allowlisted fields into a typed DTO
+    before creating or updating persistence models.
+  references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Add test submitting privileged fields (e.g., role/is_admin) and confirm they are ignored.
+    - Re-run verification scan.

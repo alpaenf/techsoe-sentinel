@@ -157,7 +157,8 @@ fn build_safety_boundaries(mode: RemediationMode) -> Vec<String> {
             .to_string(),
         "Do not disable, suppress, or weaken security rules or scanner checks to silence findings."
             .to_string(),
-        "Never embed real secrets, tokens, or credentials in code, logs, or test files.".to_string(),
+        "Never embed real secrets, tokens, or credentials in code, logs, or test files."
+            .to_string(),
     ];
 
     match mode {
@@ -186,11 +187,21 @@ fn build_safety_boundaries(mode: RemediationMode) -> Vec<String> {
 
 fn build_security_impact(finding: &Finding) -> String {
     let risk_phrase = match finding.severity {
-        Severity::Critical => "Critical security risk that may allow full compromise or sensitive data exposure.",
-        Severity::High => "High security risk that can be exploited to undermine application security controls.",
-        Severity::Medium => "Moderate security risk that weakens defense-in-depth or exposes sensitive context.",
-        Severity::Low => "Limited security risk that should be hardened as part of secure coding hygiene.",
-        Severity::Informational => "Informational security finding worth reviewing for best-practice alignment.",
+        Severity::Critical => {
+            "Critical security risk that may allow full compromise or sensitive data exposure."
+        }
+        Severity::High => {
+            "High security risk that can be exploited to undermine application security controls."
+        }
+        Severity::Medium => {
+            "Moderate security risk that weakens defense-in-depth or exposes sensitive context."
+        }
+        Severity::Low => {
+            "Limited security risk that should be hardened as part of secure coding hygiene."
+        }
+        Severity::Informational => {
+            "Informational security finding worth reviewing for best-practice alignment."
+        }
     };
 
     if finding.description.trim().is_empty() {
