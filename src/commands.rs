@@ -6,6 +6,7 @@ use techsoe_sentinel_core::{
     discover_project, DiscoveryOptions, Language, RemediationMode, ScanOutcome, SentinelConfig,
     Severity, VerificationStatus, DEFAULT_CONFIG_FILENAME, LATEST_REPORT_FILENAME,
 };
+use techsoe_sentinel_dashboard::{DashboardConfig, DashboardServer};
 use techsoe_sentinel_remediation::{
     generate_remediation_plan, render_for_agent, render_plan_json, save_remediation_output,
     AiAgent, RemediationOptions,
@@ -22,8 +23,9 @@ use techsoe_sentinel_verification::{
 };
 
 use crate::cli::{
-    AgentTarget, ExplainArgs, InitArgs, OutputFormat, RemediateArgs, RemediationModeArg,
-    ReportArgs, RulesArgs, RulesListArgs, RulesSubcommand, RulesValidateArgs, ScanArgs, VerifyArgs,
+    AgentTarget, DashboardArgs, ExplainArgs, InitArgs, OutputFormat, RemediateArgs,
+    RemediationModeArg, ReportArgs, RulesArgs, RulesListArgs, RulesSubcommand, RulesValidateArgs,
+    ScanArgs, VerifyArgs,
 };
 
 /// Exit code convention for CI/CD and terminal safety (PRD Section 14.3):
@@ -159,6 +161,20 @@ pub fn handle_scan(args: ScanArgs, config_override: Option<&Path>) -> Result<Com
     } else {
         0
     };
+
+    if args.dashboard {
+        let dash_cfg = DashboardConfig {
+            host: "127.0.0.1".to_string(),
+            port: args.port,
+            report_dir: config.reporting.output_dir.clone(),
+            rules_paths: rule_paths,
+            disabled_rules: config.rules.disabled.clone(),
+            sentinel_version: env!("CARGO_PKG_VERSION").to_string(),
+            default_mode: config.remediation.mode,
+        };
+        launch_dashboard(dash_cfg, args.open)?;
+        return Ok(exit_code);
+    }
 
     Ok(exit_code)
 }
@@ -560,6 +576,67 @@ pub fn handle_report(args: ReportArgs, config_override: Option<&Path>) -> Result
     }
 
     Ok(0)
+}
+
+pub fn handle_dashboard(
+    args: DashboardArgs,
+    config_override: Option<&Path>,
+) -> Result<CommandExitCode> {
+    let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    let (config, _) = load_config(&cwd, config_override)?;
+    let rule_paths = resolve_rule_paths(args.rules.as_deref(), &config);
+
+    let dash_cfg = DashboardConfig {
+        host: args.host,
+        port: args.port,
+        report_dir: config.reporting.output_dir,
+        rules_paths: rule_paths,
+        disabled_rules: config.rules.disabled,
+        sentinel_version: env!("CARGO_PKG_VERSION").to_string(),
+        default_mode: config.remediation.mode,
+    };
+
+    launch_dashboard(dash_cfg, args.open)?;
+    Ok(0)
+}
+
+fn launch_dashboard(config: DashboardConfig, open_browser: bool) -> Result<()> {
+    let report_dir_display = config.report_dir.display().to_string();
+    let server = DashboardServer::bind(config)?;
+    let url = server.display_url();
+
+    println!("TechSoe Sentinel Local Dashboard is running:");
+    println!("  URL        : {url}");
+    println!("  Sync Dir   : {report_dir_display}");
+    println!(
+        "  Auto-Sync  : Active (re-run `techsoe-sentinel scan .` or `verify` in another terminal)"
+    );
+    println!("  Privacy    : Localhost-only — no source code is sent to external servers");
+    println!("\nPress Ctrl+C to stop the dashboard.");
+
+    if open_browser {
+        try_open_browser(&url);
+    }
+
+    server.serve_forever()?;
+    Ok(())
+}
+
+fn try_open_browser(url: &str) {
+    #[cfg(target_os = "windows")]
+    {
+        let _ = std::process::Command::new("cmd")
+            .args(["/C", "start", "", url])
+            .spawn();
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = std::process::Command::new("open").arg(url).spawn();
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        let _ = std::process::Command::new("xdg-open").arg(url).spawn();
+    }
 }
 
 fn load_config(

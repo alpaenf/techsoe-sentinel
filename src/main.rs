@@ -39,6 +39,7 @@ fn run() -> Result<i32> {
         Commands::Remediate(args) => commands::handle_remediate(args, config_path),
         Commands::Verify(args) => commands::handle_verify(args, config_path),
         Commands::Report(args) => commands::handle_report(args, config_path),
+        Commands::Dashboard(args) => commands::handle_dashboard(args, config_path),
         Commands::Rules(args) => commands::handle_rules(args, config_path),
     }
 }

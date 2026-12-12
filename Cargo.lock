@@ -643,6 +643,7 @@ dependencies = [
  "serde",
  "serde_json",
  "techsoe-sentinel-core",
+ "techsoe-sentinel-dashboard",
  "techsoe-sentinel-remediation",
  "techsoe-sentinel-report",
  "techsoe-sentinel-rules",
@@ -665,6 +666,23 @@ dependencies = [
  "serde_yaml_ng",
  "tempfile",
  "thiserror",
+]
+
+[[package]]
+name = "techsoe-sentinel-dashboard"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "serde",
+ "serde_json",
+ "techsoe-sentinel-core",
+ "techsoe-sentinel-remediation",
+ "techsoe-sentinel-report",
+ "techsoe-sentinel-rules",
+ "techsoe-sentinel-verification",
+ "tempfile",
+ "thiserror",
+ "tracing",
 ]
 
 [[package]]

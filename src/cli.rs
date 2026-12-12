@@ -46,6 +46,9 @@ pub enum Commands {
     /// Export a structured security report
     Report(ReportArgs),
 
+    /// Launch the local web dashboard (http://localhost:3000) synced with terminal results
+    Dashboard(DashboardArgs),
+
     /// Manage and inspect security rules
     Rules(RulesArgs),
 }
@@ -90,6 +93,18 @@ pub struct ScanArgs {
     /// Override fail-on-severity threshold (informational, low, medium, high, critical)
     #[arg(long)]
     pub fail_on: Option<String>,
+
+    /// Launch the local web dashboard after scanning
+    #[arg(long)]
+    pub dashboard: bool,
+
+    /// Port for the local web dashboard when --dashboard is used
+    #[arg(long, default_value_t = 3000)]
+    pub port: u16,
+
+    /// Automatically open the browser when --dashboard is used
+    #[arg(long)]
+    pub open: bool,
 }
 
 #[derive(Debug, Args)]
@@ -200,6 +215,25 @@ pub struct ReportArgs {
     /// Optional output file path
     #[arg(short, long)]
     pub output: Option<PathBuf>,
+}
+
+#[derive(Debug, Args)]
+pub struct DashboardArgs {
+    /// Port to serve the local dashboard on
+    #[arg(short, long, default_value_t = 3000)]
+    pub port: u16,
+
+    /// Bind host address (defaults to 127.0.0.1 for local-only safety)
+    #[arg(long, default_value = "127.0.0.1")]
+    pub host: String,
+
+    /// Path to security rules directory (overrides config)
+    #[arg(long)]
+    pub rules: Option<PathBuf>,
+
+    /// Automatically open the dashboard in your default web browser
+    #[arg(long)]
+    pub open: bool,
 }
 
 #[derive(Debug, Args)]
@@ -314,5 +348,8 @@ mod tests {
                 command: RulesSubcommand::List(_)
             })
         ));
+
+        let cli = Cli::try_parse_from(["techsoe-sentinel", "dashboard", "--port", "3000"]).unwrap();
+        assert!(matches!(cli.command, Commands::Dashboard(_)));
     }
 }

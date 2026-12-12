@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechSoe Sentinel — Local Security Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f8fbff;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f7fe;
+      --bg-code: #f8fafc;
+      --border: #e2ecf7;
+      --border-strong: #bfdbfe;
+
+      --blue-50: #eff8ff;
+      --blue-100: #e0f2fe;
+      --blue-200: #bae6fd;
+      --blue-400: #38bdf8;
+      --blue-500: #0ea5e9;
+      --blue-600: #0284c7;
+      --blue-700: #0369a1;
+      --royal-600: #2563eb;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --crit-bg: #fef2f2;
+      --crit-fg: #dc2626;
+      --crit-bd: #fecaca;
+
+      --high-bg: #fff7ed;
+      --high-fg: #ea580c;
+      --high-bd: #fed7aa;
+
+      --med-bg: #fffbeb;
+      --med-fg: #d97706;
+      --med-bd: #fde68a;
+
+      --low-bg: #f0f9ff;
+      --low-fg: #0284c7;
+      --low-bd: #bae6fd;
+
+      --ok-bg: #ecfdf5;
+      --ok-fg: #059669;
+      --ok-bd: #a7f3d0;
+
+      --shadow-sm: 0 1px 2px rgba(14, 165, 233, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px -6px rgba(14, 165, 233, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 100% 0%, rgba(37, 99, 235, 0.08) 0%, transparent 34%),
+        var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, pre, .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue-500), var(--royal-600));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .version-chip {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue-700);
+      background: var(--blue-100);
+      border: 1px solid var(--blue-200);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--blue-50);
+      border: 1px solid var(--blue-200);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--blue-700);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue-500);
+      box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.5);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(14, 165, 233, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue-500), var(--royal-600));
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.28);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.34);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--blue-400);
+      color: var(--blue-700);
+      background: var(--blue-50);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* Project Meta Strip */
+    .meta-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .project-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .project-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .project-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--blue-400);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-card.active {
+      border-color: var(--blue-500);
+      background: var(--blue-50);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .kpi-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Scanner Health Row */
+    .scanner-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .scanner-strip { grid-template-columns: 1fr; }
+    }
+
+    .scanner-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .scanner-card.issue {
+      border-color: var(--high-bd);
+      background: #fffdfb;
+    }
+
+    .scanner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .scanner-name {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .scanner-msg {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .b-critical { background: var(--crit-bg); color: var(--crit-fg); border-color: var(--crit-bd); }
+    .b-high { background: var(--high-bg); color: var(--high-fg); border-color: var(--high-bd); }
+    .b-medium { background: var(--med-bg); color: var(--med-fg); border-color: var(--med-bd); }
+    .b-low, .b-info, .b-informational { background: var(--low-bg); color: var(--low-fg); border-color: var(--low-bd); }
+    .b-ok, .b-clean, .b-verified, .b-success { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+    .b-blue { background: var(--blue-100); color: var(--blue-700); border-color: var(--blue-200); }
+    .b-neutral, .b-skipped { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .b-warn, .b-incomplete, .b-unavailable, .b-partially_verified { background: var(--high-bg); color: var(--high-fg); border-color: var(--high-bd); }
+    .b-fail, .b-failed, .b-verification_failed, .b-not_resolved, .b-findings_detected { background: var(--crit-bg); color: var(--crit-fg); border-color: var(--crit-bd); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { color: var(--blue-600); }
+
+    .tab-btn.active {
+      color: var(--blue-600);
+      border-bottom-color: var(--blue-500);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Master-Detail Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .search-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--blue-500);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .chip {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--blue-500);
+      color: #ffffff;
+      border-color: var(--blue-500);
+    }
+
+    .finding-list {
+      max-height: 760px;
+      overflow-y: auto;
+    }
+
+    .finding-item {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .finding-item:hover { background: var(--bg-subtle); }
+
+    .finding-item.selected {
+      background: var(--blue-50);
+      border-left: 3.5px solid var(--blue-500);
+      padding-left: 14.5px;
+    }
+
+    .finding-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .finding-rule {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue-700);
+    }
+
+    .finding-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .finding-loc {
+      font-size: 12px;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    /* Detail Pane */
+    .detail-body {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      background: #ffffff;
+    }
+
+    .section-box.blue-accent {
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 36%);
+      border-color: var(--blue-200);
+    }
+
+    .section-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--blue-700);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 13px 15px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .prompt-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .select-input {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--blue-200);
+      background: #ffffff;
+      color: var(--text-primary);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .select-input:focus { border-color: var(--blue-500); }
+
+    .prompt-pre {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text-primary);
+      max-height: 360px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .checklist li::before {
+      content: "✓";
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      background: var(--blue-100);
+      color: var(--blue-700);
+      font-size: 11px;
+      font-weight: 800;
+      margin-right: 8px;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 12px 16px;
+      background: var(--bg-page);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    /* Empty / Info States */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .empty-state h3 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      max-width: 520px;
+      margin: 0 auto 16px;
+    }
+
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .cmd-grid { grid-template-columns: 1fr; }
+    }
+
+    .cmd-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cmd-card h4 {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .cmd-card p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .cmd-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--blue-200);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      color: var(--blue-700);
+      font-weight: 600;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 100;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      max-width: 1360px;
+      margin: 12px auto 32px;
+      padding: 0 24px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    footer a { color: var(--blue-600); text-decoration: none; font-weight: 600; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            TechSoe Sentinel
+            <span class="version-chip" id="versionChip">v0.1.0</span>
+          </div>
+          <div class="brand-sub">Local Security Scanner &amp; AI Remediation Dashboard • by TechSoe</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="sync-pill" title="Otomatis sinkron setiap 2.5 detik dengan hasil scan di terminal">
+          <span class="pulse-dot"></span>
+          <span id="syncLabel">Live Sync • Terminal</span>
+        </div>
+        <button class="btn btn-outline" id="btnRefresh" type="button">Muat Ulang</button>
+        <button class="btn btn-primary" id="btnCopyAll" type="button">Salin Semua Prompt AI</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Project Meta Strip -->
+    <section class="meta-strip" id="metaStrip">
+      <div class="project-heading">
+        <div class="project-name">
+          <span id="projectName">Menunggu hasil scan...</span>
+          <span class="badge b-blue" id="outcomeBadge">BELUM ADA SCAN</span>
+        </div>
+        <div class="project-meta" id="projectMeta">
+          <span>Jalankan <code>techsoe-sentinel scan .</code> di terminal untuk melihat hasil real-time di sini.</span>
+        </div>
+      </div>
+      <div id="rulesInfo" class="badge b-blue">0 Security Rules</div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card active" data-sev="all">
+        <div class="kpi-label">Total Temuan</div>
+        <div class="kpi-value" style="color: var(--blue-600);" id="kpiTotal">0</div>
+        <div class="kpi-hint">Klik untuk tampilkan semua</div>
+      </div>
+      <div class="kpi-card" data-sev="critical">
+        <div class="kpi-label">Critical</div>
+        <div class="kpi-value" style="color: var(--crit-fg);" id="kpiCritical">0</div>
+        <div class="kpi-hint">Risiko sangat tinggi</div>
+      </div>
+      <div class="kpi-card" data-sev="high">
+        <div class="kpi-label">High</div>
+        <div class="kpi-value" style="color: var(--high-fg);" id="kpiHigh">0</div>
+        <div class="kpi-hint">Risiko serius</div>
+      </div>
+      <div class="kpi-card" data-sev="medium">
+        <div class="kpi-label">Medium</div>
+        <div class="kpi-value" style="color: var(--med-fg);" id="kpiMedium">0</div>
+        <div class="kpi-hint">Risiko moderat</div>
+      </div>
+      <div class="kpi-card" data-sev="low">
+        <div class="kpi-label">Low / Info</div>
+        <div class="kpi-value" style="color: var(--low-fg);" id="kpiLow">0</div>
+        <div class="kpi-hint">Hardening &amp; informatif</div>
+      </div>
+    </section>
+
+    <!-- Scanner Status & Error Messages -->
+    <section class="scanner-strip" id="scannerStrip"></section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="findings" type="button">Temuan &amp; Prompt Perbaikan</button>
+      <button class="tab-btn" data-tab="verification" type="button">Verifikasi &amp; Riwayat</button>
+      <button class="tab-btn" data-tab="commands" type="button">Panduan Terminal</button>
+    </nav>
+
+    <!-- Tab 1: Findings & Remediation Prompt -->
+    <section class="tab-panel active" id="tab-findings">
+      <div class="workspace" id="findingsWorkspace">
+        <div class="panel">
+          <div class="panel-header">
+            <input class="search-input" id="searchInput" type="search" placeholder="Cari rule (TSS-DB-001), file, atau judul temuan..." />
+            <div class="filter-chips" id="filterChips">
+              <button class="chip active" data-sev="all" type="button">Semua</button>
+              <button class="chip" data-sev="critical" type="button">Critical</button>
+              <button class="chip" data-sev="high" type="button">High</button>
+              <button class="chip" data-sev="medium" type="button">Medium</button>
+              <button class="chip" data-sev="low" type="button">Low</button>
+            </div>
+          </div>
+          <div class="finding-list" id="findingList"></div>
+        </div>
+
+        <div class="panel" id="detailPanel">
+          <div class="empty-state">
+            <h3>Pilih temuan di sebelah kiri</h3>
+            <p>Keterangan lengkap kerentanan, lokasi baris kode, standar OWASP/CWE, dan prompt siap tempel untuk AI agent akan muncul di sini.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Verification & History -->
+    <section class="tab-panel" id="tab-verification">
+      <div class="panel" style="margin-bottom: 18px;" id="latestVerificationBox"></div>
+      <div class="panel" id="historyTableBox"></div>
+    </section>
+
+    <!-- Tab 3: Quick Terminal Commands -->
+    <section class="tab-panel" id="tab-commands">
+      <div class="cmd-grid">
+        <div class="cmd-card">
+          <h4>1. Scan Kode Proyek</h4>
+          <p>Jalankan scan di terminal — dashboard ini otomatis memperbarui hasilnya.</p>
+          <div class="cmd-line"><code>techsoe-sentinel scan .</code><button class="btn btn-outline btn-sm copy-cmd" data-cmd="techsoe-sentinel scan .">Salin</button></div>
+        </div>
+        <div class="cmd-card">
+          <h4>2. Scan Bahasa Tertentu</h4>
+          <p>Batasi pemeriksaan hanya untuk PHP, JavaScript, TypeScript, atau Python.</p>
+          <div class="cmd-line"><code>techsoe-sentinel scan . --language php</code><button class="btn btn-outline btn-sm copy-cmd" data-cmd="techsoe-sentinel scan . --language php">Salin</button></div>
+        </div>
+        <div class="cmd-card">
+          <h4>3. Verifikasi Setelah Perbaikan</h4>
+          <p>Scan ulang &amp; bandingkan apakah kerentanan sudah benar-benar hilang.</p>
+          <div class="cmd-line"><code>techsoe-sentinel verify</code><button class="btn btn-outline btn-sm copy-cmd" data-cmd="techsoe-sentinel verify">Salin</button></div>
+        </div>
+        <div class="cmd-card">
+          <h4>4. Ekspor Laporan SARIF / JSON</h4>
+          <p>Ekspor hasil scan terakhir untuk CI/CD atau GitHub Code Scanning.</p>
+          <div class="cmd-line"><code>techsoe-sentinel report --format sarif -o sentinel.sarif</code><button class="btn btn-outline btn-sm copy-cmd" data-cmd="techsoe-sentinel report --format sarif -o sentinel.sarif">Salin</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><strong>TECHSOE SENTINEL</strong> — A Security Product by <a href="https://techsoe.com" target="_blank" rel="noreferrer">TechSoe</a> • Developed by <a href="https://alfaen.techsoe.com" target="_blank" rel="noreferrer">Alfaen</a></div>
+    <div>100% Lokal di <code>127.0.0.1</code> — Source code kamu tidak dikirim ke server luar.</div>
+  </footer>
+
+  <div class="toast" id="toast">Tersalin!</div>
+
+  <script>
+    const state = {
+      data: null,
+      lastScanStamp: null,
+      severityFilter: 'all',
+      search: '',
+      selectedId: null,
+      agent: 'cursor',
+      mode: 'assisted',
+      promptScope: 'single',
+      currentPrompt: ''
+    };
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    async function copyText(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg || 'Berhasil disalin ke clipboard!');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(successMsg || 'Berhasil disalin ke clipboard!');
+      }
+    }
+
+    function formatTime(iso) {
+      if (!iso) return '-';
+      try {
+        return new Date(iso).toLocaleString('id-ID', {
+          dateStyle: 'medium',
+          timeStyle: 'medium'
+        });
+      } catch {
+        return iso;
+      }
+    }
+
+    function badgeClassForOutcome(outcome) {
+      const key = String(outcome || '').toLowerCase();
+      if (key === 'clean' || key === 'verified' || key === 'success') return 'b-ok';
+      if (key === 'incomplete' || key === 'unavailable' || key === 'partially_verified') return 'b-warn';
+      if (key === 'skipped') return 'b-neutral';
+      return 'b-fail';
+    }
+
+    function filteredFindings() {
+      const scan = state.data && state.data.latest_scan;
+      if (!scan || !Array.isArray(scan.findings)) return [];
+      const q = state.search.trim().toLowerCase();
+      return scan.findings.filter((f) => {
+        if (state.severityFilter !== 'all') {
+          if (state.severityFilter === 'low') {
+            if (f.severity !== 'low' && f.severity !== 'informational') return false;
+          } else if (f.severity !== state.severityFilter) {
+            return false;
+          }
+        }
+        if (q) {
+          const hay = [
+            f.rule_id,
+            f.title,
+            f.description,
+            f.scanner,
+            f.location && f.location.path
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderMetaAndKpis() {
+      const d = state.data;
+      if (!d) return;
+
+      document.getElementById('versionChip').textContent = 'v' + (d.sentinel_version || '0.1.0');
+      document.getElementById('rulesInfo').textContent = `${d.rules_count || 0} Security Rules Aktif`;
+      document.getElementById('syncLabel').textContent = `Live Sync • ${new Date().toLocaleTimeString('id-ID')}`;
+
+      const scan = d.latest_scan;
+      const badge = document.getElementById('outcomeBadge');
+
+      if (!scan) {
+        document.getElementById('projectName').textContent = 'Belum Ada Hasil Scan';
+        badge.className = 'badge b-blue';
+        badge.textContent = 'MENUNGGU SCAN';
+        document.getElementById('projectMeta').innerHTML =
+          `<span>Folder report: <code>${escapeHtml(d.report_dir)}</code></span>` +
+          `<span>Jalankan <code>techsoe-sentinel scan .</code> di terminal.</span>`;
+        ['kpiTotal', 'kpiCritical', 'kpiHigh', 'kpiMedium', 'kpiLow'].forEach((id) => {
+          document.getElementById(id).textContent = '0';
+        });
+        return;
+      }
+
+      document.getElementById('projectName').textContent = scan.metadata.project_name || 'Project';
+      badge.className = 'badge ' + badgeClassForOutcome(scan.outcome);
+      badge.textContent = scan.outcome;
+
+      const langs = (scan.metadata.detected_languages || []).join(', ') || 'tidak terdeteksi';
+      document.getElementById('projectMeta').innerHTML = `
+        <span>Target: <code>${escapeHtml(scan.metadata.target_path)}</code></span>
+        <span>File dipindai: <strong>${scan.metadata.files_discovered}</strong></span>
+        <span>Bahasa: <strong>${escapeHtml(langs)}</strong></span>
+        <span>Waktu scan: <strong>${escapeHtml(formatTime(scan.metadata.scan_timestamp))}</strong></span>
+      `;
+
+      const dist = scan.severity_distribution || {};
+      document.getElementById('kpiTotal').textContent = scan.total_findings || 0;
+      document.getElementById('kpiCritical').textContent = dist.critical || 0;
+      document.getElementById('kpiHigh').textContent = dist.high || 0;
+      document.getElementById('kpiMedium').textContent = dist.medium || 0;
+      document.getElementById('kpiLow').textContent = (dist.low || 0) + (dist.informational || 0);
+    }
+
+    function renderScanners() {
+      const strip = document.getElementById('scannerStrip');
+      const scan = state.data && state.data.latest_scan;
+      if (!scan || !Array.isArray(scan.scanners) || scan.scanners.length === 0) {
+        strip.innerHTML = '';
+        return;
+      }
+
+      strip.innerHTML = scan.scanners.map((s) => {
+        const isIssue = s.status === 'UNAVAILABLE' || s.status === 'FAILED';
+        const msg = s.message
+          ? escapeHtml(s.message)
+          : s.status === 'SUCCESS'
+            ? `Berjalan normal (${s.findings_count} temuan dalam ${s.duration_ms}ms${s.version ? ' • ' + escapeHtml(s.version) : ''}).`
+            : 'Dinonaktifkan di konfigurasi.';
+        return `
+          <div class="scanner-card ${isIssue ? 'issue' : ''}">
+            <div class="scanner-top">
+              <span class="scanner-name">${escapeHtml(s.scanner)}</span>
+              <span class="badge ${badgeClassForOutcome(s.status)}">${escapeHtml(s.status)}</span>
+            </div>
+            <div class="scanner-msg">${msg}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFindingsList() {
+      const listEl = document.getElementById('findingList');
+      const scan = state.data && state.data.latest_scan;
+
+      if (!scan) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <h3>Belum ada data scan</h3>
+            <p>Jalankan <code>techsoe-sentinel scan .</code> di terminal proyek kamu. Dashboard ini akan langsung menampilkan hasilnya otomatis.</p>
+          </div>`;
+        document.getElementById('detailPanel').innerHTML = `
+          <div class="empty-state">
+            <h3>Siap Memindai Kode Kamu</h3>
+            <p>Begitu scan selesai di terminal, setiap kerentanan lengkap dengan keterangan error dan prompt perbaikan siap tempel akan muncul di sini.</p>
+          </div>`;
+        return;
+      }
+
+      const items = filteredFindings();
+      if (items.length === 0) {
+        const isIncomplete = scan.outcome === 'INCOMPLETE';
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <h3>${isIncomplete ? 'Scan Belum Lengkap' : 'Tidak Ada Temuan'}</h3>
+            <p>${
+              isIncomplete
+                ? 'Salah satu scanner belum terpasang atau gagal (lihat kartu status scanner di atas). Pasang Semgrep/Gitleaks lalu jalankan scan ulang.'
+                : 'Tidak ada temuan kerentanan untuk filter saat ini.'
+            }</p>
+          </div>`;
+        document.getElementById('detailPanel').innerHTML = `
+          <div class="empty-state">
+            <h3>${isIncomplete ? 'Scanner Perlu Diaktifkan' : 'Kode Bersih pada Filter Ini'}</h3>
+            <p>${
+              isIncomplete
+                ? 'TechSoe Sentinel tidak pernah menampilkan status PASS palsu saat scanner UNAVAILABLE. Cek pesan error pada kartu scanner di atas.'
+                : 'Semua pemeriksaan yang dijalankan tidak menemukan kerentanan.'
+            }</p>
+          </div>`;
+        return;
+      }
+
+      if (!state.selectedId || !items.some((f) => f.id === state.selectedId)) {
+        state.selectedId = items[0].id;
+      }
+
+      listEl.innerHTML = items.map((f) => {
+        const loc = `${f.location.path}:${f.location.start_line}`;
+        const active = f.id === state.selectedId ? 'selected' : '';
+        return `
+          <div class="finding-item ${active}" data-id="${escapeHtml(f.id)}">
+            <div class="finding-item-top">
+              <span class="finding-rule mono">${escapeHtml(f.rule_id)}</span>
+              <span class="badge b-${escapeHtml(f.severity)}">${escapeHtml(f.severity)}</span>
+            </div>
+            <div class="finding-title">${escapeHtml(f.title)}</div>
+            <div class="finding-loc mono">${escapeHtml(loc)} • ${escapeHtml(f.scanner)}</div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.finding-item').forEach((el) => {
+        el.addEventListener('click', () => {
+          state.selectedId = el.getAttribute('data-id');
+          renderFindingsList();
+          renderDetail();
+        });
+      });
+
+      renderDetail();
+    }
+
+    async function loadPromptPreview(finding) {
+      const pre = document.getElementById('promptPreview');
+      if (!pre) return;
+      pre.textContent = 'Menyusun prompt perbaikan dari TechSoe Sentinel Remediation Engine...';
+
+      const qs = new URLSearchParams({
+        agent: state.agent,
+        mode: state.mode
+      });
+      if (state.promptScope === 'single' && finding) {
+        qs.set('finding_id', finding.id);
+      }
+
+      try {
+        const res = await fetch('/api/remediate?' + qs.toString(), { cache: 'no-store' });
+        const payload = await res.json();
+        if (!res.ok) {
+          pre.textContent = payload.error || 'Gagal memuat prompt perbaikan.';
+          state.currentPrompt = '';
+          return;
+        }
+        state.currentPrompt = payload.prompt || '';
+        pre.textContent = state.currentPrompt;
+      } catch (err) {
+        pre.textContent = 'Gagal terhubung ke server lokal: ' + err.message;
+      }
+    }
+
+    function renderDetail() {
+      const panel = document.getElementById('detailPanel');
+      const items = filteredFindings();
+      const f = items.find((item) => item.id === state.selectedId);
+      if (!f) return;
+
+      const rule = (state.data && state.data.rules && state.data.rules[f.rule_id]) || null;
+      const loc = `${f.location.path}:${f.location.start_line}`;
+      const stds = f.standards || {};
+      const stdBadges = [
+        stds.cwe ? `<span class="badge b-blue">${escapeHtml(stds.cwe)}</span>` : '',
+        stds.owasp_top10 ? `<span class="badge b-blue">OWASP ${escapeHtml(stds.owasp_top10)}</span>` : '',
+        stds.owasp_asvs ? `<span class="badge b-blue">ASVS ${escapeHtml(stds.owasp_asvs)}</span>` : '',
+        stds.nist_ssdf ? `<span class="badge b-neutral">NIST ${escapeHtml(stds.nist_ssdf)}</span>` : ''
+      ].filter(Boolean).join(' ');
+
+      const checklist = (rule && rule.verification && rule.verification.checklist && rule.verification.checklist.length)
+        ? rule.verification.checklist
+        : [
+            `Pastikan kode di ${loc} sudah menerapkan perbaikan aman sesuai strategi rule ${f.rule_id}.`,
+            'Jalankan automated test / regression test proyek.',
+            'Jalankan `techsoe-sentinel verify` untuk memastikan temuan benar-benar hilang.'
+          ];
+
+      const guidance = (rule && rule.remediation && rule.remediation.instruction)
+        || f.remediation_guidance
+        || 'Ikuti panduan perbaikan standar OWASP / CWE di atas.';
+
+      panel.innerHTML = `
+        <div class="detail-body">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <span class="badge b-${escapeHtml(f.severity)}">${escapeHtml(f.severity)}</span>
+              <span class="badge b-blue mono">${escapeHtml(f.rule_id)}</span>
+              <span class="badge b-neutral">Confidence: ${escapeHtml(f.confidence)}</span>
+              <span class="badge b-neutral">Scanner: ${escapeHtml(f.scanner)}</span>
+            </div>
+            <h2 style="font-size:20px;font-weight:800;letter-spacing:-0.02em;margin-bottom:6px;">${escapeHtml(f.title)}</h2>
+            <div class="mono" style="font-size:13px;color:var(--blue-700);font-weight:600;">Lokasi: ${escapeHtml(loc)}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">${stdBadges}</div>
+          </div>
+
+          <div class="section-box">
+            <div class="section-title">Keterangan Error &amp; Dampak Keamanan</div>
+            <p style="font-size:14px;color:var(--text-secondary);">${escapeHtml(f.description)}</p>
+          </div>
+
+          ${f.evidence ? `
+            <div class="section-box">
+              <div class="section-title">
+                <span>Potongan Kode Terdeteksi (Evidence)</span>
+                <span style="font-size:11px;color:var(--text-muted);text-transform:none;font-weight:600;">Secret sensitif disensor otomatis</span>
+              </div>
+              <pre class="code-box">${escapeHtml(f.evidence)}</pre>
+            </div>
+          ` : ''}
+
+          <div class="section-box">
+            <div class="section-title">Rekomendasi Perbaikan &amp; Checklist Verifikasi</div>
+            <p style="font-size:14px;color:var(--text-primary);margin-bottom:12px;">${escapeHtml(guidance)}</p>
+            <ul class="checklist">
+              ${checklist.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="section-box blue-accent">
+            <div class="section-title">
+              <span>Prompt Siap Tempel untuk AI Coding Agent</span>
+              <button class="btn btn-primary btn-sm" id="btnCopyPrompt" type="button">Salin Prompt</button>
+            </div>
+            <div class="prompt-controls">
+              <select class="select-input" id="selAgent" aria-label="Pilih AI Agent">
+                <option value="cursor" ${state.agent === 'cursor' ? 'selected' : ''}>Cursor</option>
+                <option value="codex" ${state.agent === 'codex' ? 'selected' : ''}>OpenAI Codex</option>
+                <option value="claude-code" ${state.agent === 'claude-code' ? 'selected' : ''}>Claude Code</option>
+                <option value="antigravity" ${state.agent === 'antigravity' ? 'selected' : ''}>Google Antigravity</option>
+                <option value="universal" ${state.agent === 'universal' ? 'selected' : ''}>Universal Agent</option>
+              </select>
+              <select class="select-input" id="selMode" aria-label="Pilih Mode Remediasi">
+                <option value="assisted" ${state.mode === 'assisted' ? 'selected' : ''}>Mode: Assisted</option>
+                <option value="suggest" ${state.mode === 'suggest' ? 'selected' : ''}>Mode: Suggest</option>
+                <option value="autonomous" ${state.mode === 'autonomous' ? 'selected' : ''}>Mode: Autonomous</option>
+              </select>
+              <select class="select-input" id="selScope" aria-label="Cakupan Prompt">
+                <option value="single" ${state.promptScope === 'single' ? 'selected' : ''}>Cakupan: Hanya Temuan Ini</option>
+                <option value="all" ${state.promptScope === 'all' ? 'selected' : ''}>Cakupan: Semua Temuan</option>
+              </select>
+            </div>
+            <pre class="prompt-pre" id="promptPreview">Memuat prompt...</pre>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('selAgent').addEventListener('change', (e) => {
+        state.agent = e.target.value;
+        loadPromptPreview(f);
+      });
+      document.getElementById('selMode').addEventListener('change', (e) => {
+        state.mode = e.target.value;
+        loadPromptPreview(f);
+      });
+      document.getElementById('selScope').addEventListener('change', (e) => {
+        state.promptScope = e.target.value;
+        loadPromptPreview(f);
+      });
+      document.getElementById('btnCopyPrompt').addEventListener('click', () => {
+        if (state.currentPrompt) {
+          copyText(state.currentPrompt, 'Prompt perbaikan tersalin — tinggal tempel ke AI Agent kamu!');
+        }
+      });
+
+      loadPromptPreview(f);
+    }
+
+    function renderVerification() {
+      const latestBox = document.getElementById('latestVerificationBox');
+      const historyBox = document.getElementById('historyTableBox');
+      const v = state.data && state.data.latest_verification;
+      const hist = (state.data && state.data.history && state.data.history.entries) || [];
+
+      if (!v) {
+        latestBox.innerHTML = `
+          <div class="empty-state">
+            <h3>Belum Ada Riwayat Verifikasi</h3>
+            <p>Setelah memperbaiki kerentanan, jalankan <code>techsoe-sentinel verify</code> di terminal untuk membandingkan hasil sebelum &amp; sesudah perbaikan.</p>
+          </div>`;
+      } else {
+        latestBox.innerHTML = `
+          <div class="detail-body">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <div>
+                <div class="kpi-label" style="margin-bottom:4px;">Hasil Verifikasi Terakhir</div>
+                <div style="font-size:18px;font-weight:800;">${escapeHtml(v.run_id)}</div>
+                <div style="font-size:13px;color:var(--text-secondary);">${escapeHtml(v.summary)}</div>
+              </div>
+              <span class="badge ${badgeClassForOutcome(v.status)}" style="font-size:12.5px;padding:6px 12px;">${escapeHtml(v.status)}</span>
+            </div>
+            <div class="kpi-grid" style="margin:0;">
+              <div class="kpi-card"><div class="kpi-label">Baseline</div><div class="kpi-value">${v.diff.baseline_total}</div></div>
+              <div class="kpi-card"><div class="kpi-label">Resolved</div><div class="kpi-value" style="color:var(--ok-fg);">${v.diff.resolved.length}</div></div>
+              <div class="kpi-card"><div class="kpi-label">Remaining</div><div class="kpi-value" style="color:var(--high-fg);">${v.diff.remaining.length}</div></div>
+              <div class="kpi-card"><div class="kpi-label">Temuan Baru</div><div class="kpi-value" style="color:var(--crit-fg);">${v.diff.newly_introduced.length}</div></div>
+              <div class="kpi-card"><div class="kpi-label">Regression Test</div><div class="kpi-value" style="font-size:18px;color:var(--blue-700);">${escapeHtml(v.regression_tests.status)}</div></div>
+            </div>
+          </div>`;
+      }
+
+      if (hist.length === 0) {
+        historyBox.innerHTML = `
+          <div class="empty-state" style="padding:28px;">
+            <p style="margin:0;">Riwayat verifikasi akan tercatat otomatis setiap kali kamu menjalankan <code>techsoe-sentinel verify</code>.</p>
+          </div>`;
+      } else {
+        const rows = [...hist].reverse().map((e) => `
+          <tr>
+            <td class="mono" style="font-size:12px;">${escapeHtml(e.run_id)}</td>
+            <td><span class="badge ${badgeClassForOutcome(e.status)}">${escapeHtml(e.status)}</span></td>
+            <td><strong>${e.resolved_count}</strong></td>
+            <td>${e.remaining_count}</td>
+            <td>${e.newly_introduced_count}</td>
+            <td>${escapeHtml(formatTime(e.verified_at))}</td>
+          </tr>
+        `).join('');
+        historyBox.innerHTML = `
+          <div class="panel-header"><strong style="font-size:14px;">Riwayat Verifikasi (${hist.length})</strong></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Run ID</th><th>Status</th><th>Resolved</th><th>Remaining</th><th>Baru</th><th>Waktu</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
+      }
+    }
+
+    async function fetchState(forceRenderDetail = false) {
+      try {
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        if (!res.ok) return;
+        const payload = await res.json();
+
+        const stamp = JSON.stringify({
+          scanTs: payload.latest_scan && payload.latest_scan.metadata && payload.latest_scan.metadata.scan_timestamp,
+          findings: payload.latest_scan && payload.latest_scan.total_findings,
+          verId: payload.latest_verification && payload.latest_verification.run_id,
+          histLen: payload.history && payload.history.entries && payload.history.entries.length
+        });
+
+        const changed = stamp !== state.lastScanStamp;
+        state.data = payload;
+        if (!state.lastScanStamp && payload.default_mode) {
+          state.mode = payload.default_mode;
+        }
+        state.lastScanStamp = stamp;
+
+        renderMetaAndKpis();
+        if (changed || forceRenderDetail) {
+          renderScanners();
+          renderFindingsList();
+          renderVerification();
+        }
+      } catch {
+        document.getElementById('syncLabel').textContent = 'Menghubungkan ulang...';
+      }
+    }
+
+    // Event Wiring
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function setSeverityFilter(sev) {
+      state.severityFilter = sev;
+      document.querySelectorAll('#filterChips .chip').forEach((c) => {
+        c.classList.toggle('active', c.dataset.sev === sev);
+      });
+      document.querySelectorAll('.kpi-card[data-sev]').forEach((c) => {
+        c.classList.toggle('active', c.dataset.sev === sev);
+      });
+      renderFindingsList();
+    }
+
+    document.querySelectorAll('#filterChips .chip, .kpi-card[data-sev]').forEach((el) => {
+      el.addEventListener('click', () => setSeverityFilter(el.dataset.sev));
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderFindingsList();
+    });
+
+    document.getElementById('btnRefresh').addEventListener('click', () => {
+      fetchState(true);
+      showToast('Data dashboard disinkronkan dengan terminal.');
+    });
+
+    document.getElementById('btnCopyAll').addEventListener('click', async () => {
+      const qs = new URLSearchParams({ agent: state.agent, mode: state.mode });
+      try {
+        const res = await fetch('/api/remediate?' + qs.toString(), { cache: 'no-store' });
+        const payload = await res.json();
+        if (!res.ok) {
+          showToast(payload.error || 'Belum ada hasil scan untuk dibuatkan prompt.');
+          return;
+        }
+        copyText(payload.prompt, `Seluruh prompt (${payload.agent_name}) berhasil disalin!`);
+      } catch {
+        showToast('Gagal mengambil prompt dari server lokal.');
+      }
+    });
+
+    document.querySelectorAll('.copy-cmd').forEach((btn) => {
+      btn.addEventListener('click', () => copyText(btn.dataset.cmd, 'Perintah terminal disalin!'));
+    });
+
+    // Initial load + Live Sync polling every 2.5 seconds
+    fetchState(true);
+    setInterval(() => fetchState(false), 2500);
+  </script>
+</body>
+</html>

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Local Web Dashboard (`techsoe-sentinel dashboard` & `scan --dashboard`)**:
+  - New `techsoe-sentinel-dashboard` crate serving a localhost-only (`127.0.0.1:3000`) web UI embedded directly inside the Rust binary (zero Node.js/cloud dependencies).
+  - Modern professional white & bright-blue UI using **Plus Jakarta Sans** + **JetBrains Mono**, live auto-syncing with `.techsoe-sentinel/reports/` terminal scan & verification files.
+  - Displays scanner status/error guidance, interactive severity filtering, finding details with redacted code evidence, verification & remediation history, and 1-click ready-to-paste AI remediation prompts (`/api/remediate`) for Cursor, OpenAI Codex, Claude Code, Google Antigravity, and Universal agents.
+
 ## [0.1.0] - 2026-12-12
 
 ### Added

@@ -243,7 +243,21 @@ Status verifikasi yang mungkin muncul:
 - `NOT_RESOLVED` → Temuan awal masih ada semua.
 - `VERIFICATION_FAILED` → Scanner gagal/belum terpasang, test gagal, atau malah muncul celah baru.
 
-### Langkah 6 — Lihat atau Ekspor Laporan Terakhir (`report`)
+### Langkah 6 — Buka Dashboard Lokal di Browser (`localhost:3000`)
+
+Lebih nyaman lihat hasil scan di browser sambil klik tombol **Salin Prompt** untuk AI Agent? Cukup jalankan:
+
+```bash
+# Buka dashboard lokal di http://localhost:3000
+techsoe-sentinel dashboard --open
+
+# Atau langsung scan lalu buka dashboard:
+techsoe-sentinel scan . --dashboard --open
+```
+
+Dashboard lokal akan otomatis sinkron dengan terminal setiap kali kamu menjalankan `scan` atau `verify`, lengkap dengan keterangan error, bukti kode (secret disensor otomatis), dan **tombol 1-klik Salin Prompt siap tempel** untuk Cursor, Codex, Claude Code, Google Antigravity, dan Universal Agent.
+
+### Langkah 7 — Lihat atau Ekspor Laporan Terakhir (`report`)
 
 ```bash
 techsoe-sentinel report --format terminal
@@ -251,7 +265,7 @@ techsoe-sentinel report --format json --output laporan.json
 techsoe-sentinel report --format sarif --output laporan.sarif
 ```
 
-### Langkah 7 — Lihat Semua Aturan Keamanan (`rules`)
+### Langkah 8 — Lihat Semua Aturan Keamanan (`rules`)
 
 ```bash
 # Lihat seluruh 32 aturan keamanan
@@ -276,6 +290,7 @@ techsoe-sentinel rules validate
 | `techsoe-sentinel remediate --agent cursor` | Membuat prompt perbaikan untuk AI coding agent |
 | `techsoe-sentinel verify` | Scan ulang untuk memastikan perbaikan benar-benar aman |
 | `techsoe-sentinel verify --history` | Melihat riwayat hasil verifikasi sebelumnya |
+| `techsoe-sentinel dashboard --open` | Membuka dashboard lokal di `http://localhost:3000` (sinkron dengan terminal + tombol copy prompt AI) |
 | `techsoe-sentinel report --format json` | Mengekspor laporan scan terakhir ke JSON / SARIF |
 | `techsoe-sentinel rules list` | Menampilkan daftar 32 aturan keamanan `TSS-*` |
 | `techsoe-sentinel --version` | Mengecek versi TechSoe Sentinel |

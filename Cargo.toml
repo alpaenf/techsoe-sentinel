@@ -6,6 +6,7 @@ members = [
     "crates/techsoe-sentinel-remediation",
     "crates/techsoe-sentinel-verification",
     "crates/techsoe-sentinel-report",
+    "crates/techsoe-sentinel-dashboard",
 ]
 resolver = "2"
 
@@ -62,6 +63,7 @@ techsoe-sentinel-scanners = { path = "crates/techsoe-sentinel-scanners" }
 techsoe-sentinel-remediation = { path = "crates/techsoe-sentinel-remediation" }
 techsoe-sentinel-verification = { path = "crates/techsoe-sentinel-verification" }
 techsoe-sentinel-report = { path = "crates/techsoe-sentinel-report" }
+techsoe-sentinel-dashboard = { path = "crates/techsoe-sentinel-dashboard" }
 
 [dev-dependencies]
 tempfile.workspace = true
