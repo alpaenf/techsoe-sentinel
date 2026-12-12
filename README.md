@@ -86,6 +86,33 @@ cargo build --release
 
 ---
 
+## Cara Membuka Dashboard Lokal (`http://localhost:3000`)
+
+Masuk dulu ke folder proyek kamu di terminal (contoh: `cd C:\laragon\www\proyek-saya`), lalu jalankan salah satu perintah ini:
+
+**1. Langsung Scan + Buka Dashboard di Browser (Paling Praktis):**
+```bash
+techsoe-sentinel scan . --dashboard --open
+```
+
+**2. Buka Dashboard Saja (dari hasil scan terakhir):**
+```bash
+techsoe-sentinel dashboard --open
+```
+*(Kalau browser tidak terbuka otomatis, cukup ketik manual **`http://localhost:3000`** di Chrome / Edge / Firefox.)*
+
+**3. Kalau port `3000` sudah dipakai aplikasi lain (misal React/Next.js), ganti port-nya:**
+```bash
+techsoe-sentinel dashboard --port 4000 --open
+```
+
+> **Penting untuk Pemula:**
+> - **Jangan tutup terminal** selama kamu membuka `http://localhost:3000` (server dashboard berjalan lokal di terminal tersebut). Tekan **`Ctrl + C`** di terminal kalau sudah selesai.
+> - **Auto-Sinkron Real-Time:** Biarkan dashboard terbuka di browser, lalu di terminal kedua jalankan `techsoe-sentinel scan .` atau `techsoe-sentinel verify` — tampilan dashboard di `localhost:3000` akan **otomatis update sendiri**!
+> - Di dalam dashboard tersedia **keterangan error scanner**, detail kerentanan (`file:line` + bukti kode), dan tombol **1-Klik Salin Prompt** siap tempel untuk Cursor, OpenAI Codex, Claude Code, Google Antigravity, dan Universal Agent.
+
+---
+
 ## Install Mesin Scanner Pendukung (Penting!)
 
 TechSoe Sentinel bekerja bersama mesin scanner open-source populer agar hasil deteksinya akurat:
