@@ -1,7 +1,9 @@
-# TechSoe Sentinel — 1-Line Windows Installer
+﻿# TechSoe Sentinel — 1-Line Windows Installer
 # Usage: irm https://raw.githubusercontent.com/alpaenf/techsoe-sentinel/main/scripts/install.ps1 | iex
 
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $Repo = "alpaenf/techsoe-sentinel"
 $InstallRoot = Join-Path $env:USERPROFILE ".techsoe-sentinel"
@@ -13,7 +15,7 @@ Write-Host "  TECHSOE SENTINEL — Windows Installer" -ForegroundColor Cyan
 Write-Host "  A Security Product by TechSoe (https://techsoe.com)" -ForegroundColor DarkGray
 Write-Host ""
 
-Write-Host "[1/4] Checking latest release from GitHub ($Repo)..." -ForegroundColor SkyBlue
+Write-Host "[1/4] Checking latest release from GitHub ($Repo)..." -ForegroundColor Cyan
 $releaseApi = "https://api.github.com/repos/$Repo/releases/latest"
 $release = Invoke-RestMethod -Uri $releaseApi -Headers @{ "User-Agent" = "techsoe-sentinel-installer" }
 $tag = $release.tag_name
@@ -26,10 +28,10 @@ if (-not $asset) {
 $tempZip = Join-Path $env:TEMP $asset.name
 $tempExtract = Join-Path $env:TEMP ("techsoe-sentinel-install-" + [Guid]::NewGuid().ToString("N"))
 
-Write-Host "[2/4] Downloading $($asset.name) ($tag)..." -ForegroundColor SkyBlue
+Write-Host "[2/4] Downloading $($asset.name) ($tag)..." -ForegroundColor Cyan
 Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $tempZip -UseBasicParsing
 
-Write-Host "[3/4] Extracting binary, rules, integrations, and agents to $BinDir..." -ForegroundColor SkyBlue
+Write-Host "[3/4] Extracting binary, rules, integrations, and agents to $BinDir..." -ForegroundColor Cyan
 New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
 Expand-Archive -Path $tempZip -DestinationPath $tempExtract -Force
 
@@ -53,7 +55,7 @@ foreach ($dirName in @("rules", "integrations", "agents")) {
 Remove-Item -Force $tempZip -ErrorAction SilentlyContinue
 Remove-Item -Recurse -Force $tempExtract -ErrorAction SilentlyContinue
 
-Write-Host "[4/4] Adding $BinDir to User PATH..." -ForegroundColor SkyBlue
+Write-Host "[4/4] Adding $BinDir to User PATH..." -ForegroundColor Cyan
 $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
 if (-not $userPath) { $userPath = "" }
 $parts = $userPath -split ';' | Where-Object { $_ -ne "" }
