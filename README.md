@@ -21,11 +21,11 @@
 
 ### Core Capabilities
 
-1. **Standardized Security Rules Engine (`30` rules `TSS-*`)** — Aturan keamanan berbasis YAML yang merujuk pada **OWASP ASVS 5.0.0**, **OWASP Top 10 (2021)**, **MITRE CWE**, dan **NIST SSDF**, mencakup PHP, JavaScript, TypeScript, dan Python.
-2. **Modular Security Scanner Engine** — Adapter terintegrasi untuk **Semgrep** (SAST) dan **Gitleaks** (Secret Detection) dengan normalisasi temuan, fingerprinting deterministik, klasifikasi severity, redaksi secret otomatis, dan garansi **tanpa status `PASS` palsu** ketika scanner gagal/tidak tersedia.
+1. **Standardized Security Rules Engine (`32` rules `TSS-*`)** — Aturan keamanan berbasis YAML yang merujuk pada **OWASP ASVS 5.0.0**, **OWASP Top 10 (2021)**, **MITRE CWE**, dan **NIST SSDF**, mencakup PHP, JavaScript, TypeScript, dan Python.
+2. **Modular Security Scanner Engine** — Adapter terintegrasi untuk **Semgrep** (SAST), **Gitleaks** (Secret Detection), dan **Trivy** (SCA Dependency Scanning) dengan normalisasi temuan, fingerprinting deterministik, klasifikasi severity, redaksi secret otomatis, dan garansi **tanpa status `PASS` palsu** ketika scanner gagal/tidak tersedia.
 3. **Local AI Remediation Engine** — Menghasilkan instruksi perbaikan terstruktur secara **100% lokal** (tanpa mengirim source code ke API eksternal) untuk **Universal**, **OpenAI Codex**, **Cursor**, **Claude Code**, dan **Google Antigravity** pada mode `suggest`, `assisted`, atau `autonomous`.
 4. **Automated Verification Engine** — Re-scan otomatis, perbandingan temuan baseline vs. pasca-perbaikan (`resolved`, `remaining`, `newly_introduced`), eksekutor regression test opsional (`--test-cmd`), status verifikasi ketat (`VERIFIED`, `PARTIALLY_VERIFIED`, `NOT_RESOLVED`, `VERIFICATION_FAILED`), serta riwayat remediasi.
-5. **Structured Reporting** — Laporan Terminal yang mudah dibaca dan laporan JSON terstruktur.
+5. **Structured Reporting** — Laporan Terminal, JSON terstruktur, dan **SARIF 2.1.0** (siap untuk GitHub Code Scanning).
 
 ---
 
@@ -86,7 +86,7 @@ techsoe-sentinel/
 │   └── techsoe-sentinel-report/        # Terminal & JSON report formatters
 ├── docs/                 # PRD v2.0, Architecture, CLI Reference, Rules, Benchmark
 ├── integrations/         # Semgrep YAML rules & Gitleaks config
-├── rules/                # 30 standardized YAML security rules (TSS-*)
+├── rules/                # 32 standardized YAML security rules (TSS-*)
 ├── standards/            # OWASP, CWE, and NIST SSDF reference mappings
 ├── src/                  # Rust CLI entrypoint (Clap)
 └── tests/                # Fixtures, integration tests & verification regression tests

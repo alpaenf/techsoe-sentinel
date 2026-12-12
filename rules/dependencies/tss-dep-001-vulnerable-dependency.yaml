@@ -1,0 +1,37 @@
+id: TSS-DEP-001
+title: Vulnerable Third-Party Dependency Detection
+category: dependency-security
+severity: high
+confidence: high
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A06"
+  cwe: "CWE-1395"
+  nist_ssdf: "PW.4"
+description: >
+  Detect third-party packages and lockfile dependencies with known security
+  vulnerabilities (CVEs) via Software Composition Analysis (Trivy).
+detection:
+  engine: trivy
+  rule_file: integrations/trivy/trivy.yaml
+  automated: true
+remediation:
+  strategy: upgrade-vulnerable-dependency
+  instruction: >
+    Upgrade the affected dependency to the minimum patched version reported
+    by the vulnerability advisory, regenerate the lockfile, and verify
+    compatibility with regression tests.
+  references:
+    - https://owasp.org/Top10/A06_2021-Vulnerable_and_Outdated_Components/
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Confirm lockfile reflects the patched dependency version.
+    - Run full unit and integration test suites after dependency upgrade.
+    - Re-run TechSoe Sentinel verification scan.

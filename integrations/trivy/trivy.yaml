@@ -1,0 +1,16 @@
+# TechSoe Sentinel Trivy SCA Configuration
+# https://techsoe.com
+
+scan:
+  scanners:
+    - vuln
+  skip-dirs:
+    - .git
+    - node_modules
+    - vendor
+    - target
+    - .venv
+    - venv
+
+vulnerability:
+  ignore-unfixed: false

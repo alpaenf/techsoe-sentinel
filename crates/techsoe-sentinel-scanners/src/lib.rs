@@ -6,6 +6,7 @@ pub mod error;
 pub mod gitleaks;
 pub mod normalize;
 pub mod semgrep;
+pub mod trivy;
 
 pub use adapter::{ScannerAdapter, ScannerContext, ScannerOrchestrator, ScannerOutput};
 pub use error::{Result, ScannerError};
@@ -15,3 +16,4 @@ pub use normalize::{
     redact_line_with_secret, redact_secret,
 };
 pub use semgrep::{parse_semgrep_json, SemgrepAdapter};
+pub use trivy::{parse_trivy_json, TrivyAdapter};

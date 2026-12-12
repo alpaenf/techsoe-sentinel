@@ -10,6 +10,7 @@ use techsoe_sentinel_rules::{RuleEngine, RULESET_VERSION};
 use crate::gitleaks::GitleaksAdapter;
 use crate::normalize::enrich_finding_with_rule;
 use crate::semgrep::SemgrepAdapter;
+use crate::trivy::TrivyAdapter;
 
 /// Shared context passed to every `ScannerAdapter` during a scan run.
 pub struct ScannerContext<'a> {
@@ -64,11 +65,13 @@ impl ScannerOrchestrator {
         Self { adapters }
     }
 
-    /// Creates the default MVP orchestrator with Semgrep (SAST) and Gitleaks (Secret Detection).
+    /// Creates the default orchestrator with Semgrep (SAST), Gitleaks (Secrets),
+    /// and Trivy (SCA, opt-in via config `scanners.trivy.enabled`).
     pub fn with_mvp_adapters() -> Self {
         Self::new(vec![
             Box::new(SemgrepAdapter::new()),
             Box::new(GitleaksAdapter::new()),
+            Box::new(TrivyAdapter::new()),
         ])
     }
 

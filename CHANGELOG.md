@@ -10,8 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.0] - 2026-12-12
 
 ### Added
-- **Phase 5 — Public Release Preparation**:
-  - Expanded built-in security ruleset to **30 validated `TSS-*` rules** across Authentication, Authorization, Database, API Security, Input Validation, File Upload, Cryptography, Secrets, Session Management, Configuration, Infrastructure, and Logging.
+- **Phase 5 & `Should` Requirements (`FR-011`, `FR-012`) — Public Release `v0.1.0`**:
+  - Expanded built-in security ruleset to **32 validated `TSS-*` rules** (including Dependency Security `TSS-DEP-001` & `TSS-DEP-002`).
+  - Added **Trivy SCA Adapter** (`techsoe-sentinel-scanners`) with `integrations/trivy/trivy.yaml` for dependency CVE scanning (`FR-011`).
+  - Added **SARIF 2.1.0** report formatter (`techsoe-sentinel-report`, `scan --format sarif`, `report --format sarif`) compatible with GitHub Code Scanning (`FR-012`).
   - Complete Semgrep integration rules (`integrations/semgrep/`) and Gitleaks configuration (`integrations/gitleaks/gitleaks.toml`) backing all 30 rules.
   - International security standards mappings under `standards/` (OWASP ASVS 5.0.0, OWASP Top 10 2021, MITRE CWE, NIST SSDF 1.1).
   - GitHub Actions CI workflow (`.github/workflows/ci.yml`: `rustfmt`, `clippy`, Windows/Linux/macOS tests, CLI rules validation) and cross-platform Release workflow (`.github/workflows/release.yml` for Windows x86_64, Linux x86_64/ARM64, macOS ARM64/x86_64 with SHA256 checksums).

@@ -4,11 +4,13 @@ use techsoe_sentinel_core::{
     discover_project, DiscoveryOptions, ScanOutcome, ScannerExecutionStatus, SentinelConfig,
     Severity,
 };
-use techsoe_sentinel_report::{load_report_json, render_json, render_terminal, save_report_json};
+use techsoe_sentinel_report::{
+    load_report_json, render_json, render_sarif, render_terminal, save_report_json,
+};
 use techsoe_sentinel_rules::RuleEngine;
 use techsoe_sentinel_scanners::{
-    parse_gitleaks_json, parse_semgrep_json, ScannerAdapter, ScannerContext, ScannerOrchestrator,
-    ScannerOutput,
+    parse_gitleaks_json, parse_semgrep_json, parse_trivy_json, ScannerAdapter, ScannerContext,
+    ScannerOrchestrator, ScannerOutput,
 };
 use tempfile::tempdir;
 
@@ -180,11 +182,25 @@ fn full_scanner_pipeline_enriches_redacts_classifies_and_exports_reports() {
 
     // Verify secret evidence was redacted and raw secret does NOT appear in JSON or Terminal reports
     let json_text = render_json(&report).unwrap();
+    let sarif_text = render_sarif(&report).unwrap();
     let terminal_text = render_terminal(&report);
     assert!(!json_text.contains("demo_synthetic_fixture_token_9988"));
+    assert!(!sarif_text.contains("demo_synthetic_fixture_token_9988"));
     assert!(!terminal_text.contains("demo_synthetic_fixture_token_9988"));
+    assert!(sarif_text.contains("\"version\": \"2.1.0\""));
+    assert!(sarif_text.contains("TSS-DB-001"));
     assert!(terminal_text.contains("TSS-SEC-001"));
     assert!(terminal_text.contains("FINDINGS_DETECTED"));
+
+    // Verify Trivy SCA parser integration
+    let trivy_findings = parse_trivy_json(
+        r#"{"Results":[{"Target":"composer.lock","Vulnerabilities":[{"VulnerabilityID":"CVE-2025-12345","PkgName":"symfony/http-foundation","InstalledVersion":"6.0.0","FixedVersion":"6.4.1","Severity":"CRITICAL","CweIDs":["CWE-22"]}]}]}"#,
+        &fixture_dir,
+    )
+    .unwrap();
+    assert_eq!(trivy_findings.len(), 1);
+    assert_eq!(trivy_findings[0].rule_id, "TSS-DEP-001");
+    assert_eq!(trivy_findings[0].severity, Severity::Critical);
 
     // Verify JSON save & load roundtrip
     let tmp = tempdir().unwrap();
@@ -221,9 +237,21 @@ fn missing_external_scanners_produce_incomplete_not_clean() {
 
     assert_eq!(report.outcome, ScanOutcome::Incomplete);
     assert!(report.has_scanner_failures());
-    assert_eq!(report.scanners.len(), 2);
-    assert!(report
+    assert_eq!(report.scanners.len(), 3);
+    let enabled_statuses: Vec<_> = report
         .scanners
         .iter()
-        .all(|s| s.status == ScannerExecutionStatus::Unavailable));
+        .filter(|s| s.scanner != "trivy")
+        .map(|s| s.status)
+        .collect();
+    assert!(enabled_statuses
+        .iter()
+        .all(|s| *s == ScannerExecutionStatus::Unavailable));
+    let trivy_status = report
+        .scanners
+        .iter()
+        .find(|s| s.scanner == "trivy")
+        .unwrap()
+        .status;
+    assert_eq!(trivy_status, ScannerExecutionStatus::Skipped);
 }

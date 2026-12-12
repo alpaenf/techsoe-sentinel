@@ -1,0 +1,33 @@
+id: TSS-DEP-002
+title: Critical Known CVE in Application Dependencies
+category: dependency-security
+severity: critical
+confidence: high
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A06"
+  cwe: "CWE-1104"
+  nist_ssdf: "RV.2"
+description: >
+  Detect dependencies affected by critical-severity publicly disclosed CVEs
+  requiring immediate upgrade or mitigation prior to release.
+detection:
+  engine: trivy
+  rule_file: integrations/trivy/trivy.yaml
+  automated: true
+remediation:
+  strategy: prioritize-critical-patch
+  instruction: >
+    Immediately upgrade the critically vulnerable package to a patched release
+    or replace unmaintained libraries with actively maintained alternatives.
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Confirm zero critical CVEs remain in dependency lockfiles.
+    - Re-run regression tests and TechSoe Sentinel verification scan.

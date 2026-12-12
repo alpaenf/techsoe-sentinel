@@ -10,7 +10,9 @@ use techsoe_sentinel_remediation::{
     generate_remediation_plan, render_for_agent, render_plan_json, save_remediation_output,
     AiAgent, RemediationOptions,
 };
-use techsoe_sentinel_report::{load_report_json, render_json, render_terminal, save_report_json};
+use techsoe_sentinel_report::{
+    load_report_json, render_json, render_sarif, render_terminal, save_report_json,
+};
 use techsoe_sentinel_rules::{RuleEngine, RuleFilter, RULESET_VERSION};
 use techsoe_sentinel_scanners::{ScannerContext, ScannerOrchestrator};
 use techsoe_sentinel_verification::{
@@ -122,11 +124,7 @@ pub fn handle_scan(args: ScanArgs, config_override: Option<&Path>) -> Result<Com
     let rendered = match args.format {
         OutputFormat::Terminal => render_terminal(&report),
         OutputFormat::Json => render_json(&report)?,
-        OutputFormat::Sarif => {
-            return Err(anyhow!(
-                "SARIF export is scheduled for a future milestone; use --format terminal or --format json"
-            ));
-        }
+        OutputFormat::Sarif => render_sarif(&report)?,
     };
 
     if let Some(output_path) = &args.output {
@@ -543,11 +541,7 @@ pub fn handle_report(args: ReportArgs, config_override: Option<&Path>) -> Result
     let rendered = match args.format {
         OutputFormat::Json => render_json(&report)?,
         OutputFormat::Terminal => render_terminal(&report),
-        OutputFormat::Sarif => {
-            return Err(anyhow!(
-                "SARIF export is scheduled for a future milestone; use --format json or --format terminal"
-            ));
-        }
+        OutputFormat::Sarif => render_sarif(&report)?,
     };
 
     if let Some(output_path) = &args.output {
