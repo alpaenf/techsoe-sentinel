@@ -1,0 +1,13 @@
+[package]
+name = "techsoe-sentinel-verification"
+description = "Re-scan and remediation verification engine for TechSoe Sentinel"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+techsoe-sentinel-core = { path = "../techsoe-sentinel-core" }
+techsoe-sentinel-scanners = { path = "../techsoe-sentinel-scanners" }

@@ -1,0 +1,40 @@
+[workspace]
+members = [
+    "crates/techsoe-sentinel-core",
+    "crates/techsoe-sentinel-rules",
+    "crates/techsoe-sentinel-scanners",
+    "crates/techsoe-sentinel-remediation",
+    "crates/techsoe-sentinel-verification",
+    "crates/techsoe-sentinel-report",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Alfaen <https://alfaen.techsoe.com>", "TechSoe <https://techsoe.com>"]
+license = "MIT"
+homepage = "https://techsoe.com"
+repository = "https://github.com/techsoe/techsoe-sentinel"
+
+[package]
+name = "techsoe-sentinel"
+description = "Security Scanner & AI Remediation Toolkit — A Security Product by TechSoe"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "techsoe-sentinel"
+path = "src/main.rs"
+
+[dependencies]
+techsoe-sentinel-core = { path = "crates/techsoe-sentinel-core" }
+techsoe-sentinel-rules = { path = "crates/techsoe-sentinel-rules" }
+techsoe-sentinel-scanners = { path = "crates/techsoe-sentinel-scanners" }
+techsoe-sentinel-remediation = { path = "crates/techsoe-sentinel-remediation" }
+techsoe-sentinel-verification = { path = "crates/techsoe-sentinel-verification" }
+techsoe-sentinel-report = { path = "crates/techsoe-sentinel-report" }

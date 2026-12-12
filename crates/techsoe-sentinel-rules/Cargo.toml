@@ -1,0 +1,12 @@
+[package]
+name = "techsoe-sentinel-rules"
+description = "YAML security rules engine for TechSoe Sentinel"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
+techsoe-sentinel-core = { path = "../techsoe-sentinel-core" }

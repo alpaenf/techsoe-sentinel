@@ -1,0 +1,11 @@
+[package]
+name = "techsoe-sentinel-core"
+description = "Core domain models, configuration, and project discovery for TechSoe Sentinel"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+
+[dependencies]
