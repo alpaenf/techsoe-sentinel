@@ -56,6 +56,7 @@ tracing-subscriber.workspace = true
 techsoe-sentinel-core = { path = "crates/techsoe-sentinel-core" }
 techsoe-sentinel-rules = { path = "crates/techsoe-sentinel-rules" }
 techsoe-sentinel-scanners = { path = "crates/techsoe-sentinel-scanners" }
+techsoe-sentinel-remediation = { path = "crates/techsoe-sentinel-remediation" }
 techsoe-sentinel-report = { path = "crates/techsoe-sentinel-report" }
 
 [dev-dependencies]
@@ -68,3 +69,7 @@ path = "tests/integration/foundation_tests.rs"
 [[test]]
 name = "scanners"
 path = "tests/integration/scanner_tests.rs"
+
+[[test]]
+name = "remediation"
+path = "tests/integration/remediation_tests.rs"

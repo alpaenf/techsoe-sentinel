@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Phase 3 — AI Remediation**:
+  - Structured local AI remediation generator (`techsoe-sentinel-remediation`) with safety boundaries for `suggest`, `assisted`, and `autonomous` modes.
+  - Tailored instruction renderers and repository templates under `agents/` for **Universal**, **OpenAI Codex**, **Cursor**, **Claude Code**, and **Google Antigravity**.
+  - Category-aware regression test recommendations, per-rule verification checklists, rule/severity filtering, JSON export (`--json`), and file output (`--output`) via `techsoe-sentinel remediate`.
+  - Unit tests and Phase 3 multi-agent integration tests (`tests/integration/remediation_tests.rs`).
 - **Phase 2 — Scanner Engine**:
   - Canonical `SecurityReport`, `ReportMetadata`, `SeverityDistribution`, `ScannerRunSummary`, and `ScanOutcome` (`CLEAN`, `FINDINGS_DETECTED`, `INCOMPLETE`) in `techsoe-sentinel-core`.
   - Extensible `ScannerAdapter` trait and `ScannerOrchestrator` in `techsoe-sentinel-scanners`.

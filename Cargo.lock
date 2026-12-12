@@ -643,6 +643,7 @@ dependencies = [
  "serde",
  "serde_json",
  "techsoe-sentinel-core",
+ "techsoe-sentinel-remediation",
  "techsoe-sentinel-report",
  "techsoe-sentinel-rules",
  "techsoe-sentinel-scanners",
@@ -668,6 +669,15 @@ dependencies = [
 [[package]]
 name = "techsoe-sentinel-remediation"
 version = "0.1.0"
+dependencies = [
+ "chrono",
+ "serde",
+ "serde_json",
+ "techsoe-sentinel-core",
+ "techsoe-sentinel-rules",
+ "tempfile",
+ "thiserror",
+]
 
 [[package]]
 name = "techsoe-sentinel-report"

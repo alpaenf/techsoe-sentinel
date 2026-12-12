@@ -1,6 +1,6 @@
 # CLI Reference
 
-> Status: Phase 2 Scanner & Reporting Engine Active (`v0.1.0`)  
+> Status: Phase 3 AI Remediation Active (`v0.1.0`)  
 > Reference: [PRD.md](./PRD.md)
 
 ## Global Options
@@ -21,7 +21,7 @@
 | `techsoe-sentinel rules list [--language] [--category] [--severity] [--json]` | Active (Phase 1) | Menampilkan daftar security rules dengan filter |
 | `techsoe-sentinel rules validate` | Active (Phase 1) | Memvalidasi seluruh file YAML rules terhadap schema `TSS-*` |
 | `techsoe-sentinel rules update` | Planned | Memperbarui ruleset dari sumber resmi |
-| `techsoe-sentinel remediate --agent <AGENT>` | Planned (Phase 3) | Menghasilkan instruksi perbaikan untuk AI coding agent |
+| `techsoe-sentinel remediate --agent <AGENT> [--mode] [--rule] [--severity] [--json] [--output]` | Active (Phase 3) | Menghasilkan instruksi perbaikan terstruktur untuk Universal, Codex, Cursor, Claude Code, atau Google Antigravity |
 | `techsoe-sentinel verify` | Planned (Phase 4) | Memindai ulang dan memverifikasi hasil perbaikan |
 
 ## Exit Codes (`scan`)

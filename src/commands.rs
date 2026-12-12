@@ -3,16 +3,20 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{anyhow, Context, Result};
 use techsoe_sentinel_core::{
-    discover_project, DiscoveryOptions, Language, ScanOutcome, SentinelConfig, Severity,
-    DEFAULT_CONFIG_FILENAME, LATEST_REPORT_FILENAME,
+    discover_project, DiscoveryOptions, Language, RemediationMode, ScanOutcome, SentinelConfig,
+    Severity, DEFAULT_CONFIG_FILENAME, LATEST_REPORT_FILENAME,
+};
+use techsoe_sentinel_remediation::{
+    generate_remediation_plan, render_for_agent, render_plan_json, save_remediation_output,
+    AiAgent, RemediationOptions,
 };
 use techsoe_sentinel_report::{load_report_json, render_json, render_terminal, save_report_json};
 use techsoe_sentinel_rules::{RuleEngine, RuleFilter, RULESET_VERSION};
 use techsoe_sentinel_scanners::{ScannerContext, ScannerOrchestrator};
 
 use crate::cli::{
-    ExplainArgs, InitArgs, OutputFormat, RemediateArgs, ReportArgs, RulesArgs, RulesListArgs,
-    RulesSubcommand, RulesValidateArgs, ScanArgs, VerifyArgs,
+    AgentTarget, ExplainArgs, InitArgs, OutputFormat, RemediateArgs, RemediationModeArg,
+    ReportArgs, RulesArgs, RulesListArgs, RulesSubcommand, RulesValidateArgs, ScanArgs, VerifyArgs,
 };
 
 /// Exit code convention for CI/CD and terminal safety (PRD Section 14.3):
@@ -312,15 +316,69 @@ fn handle_rules_validate(
     Ok(0)
 }
 
-pub fn handle_remediate(args: RemediateArgs) -> Result<CommandExitCode> {
-    println!(
-        "AI Remediation Engine (target agent: {})",
-        args.agent.as_str()
-    );
-    if let Some(input) = args.input {
-        println!("  Input report: {}", input.display());
+pub fn handle_remediate(
+    args: RemediateArgs,
+    config_override: Option<&Path>,
+) -> Result<CommandExitCode> {
+    let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    let (config, _) = load_config(&cwd, config_override)?;
+
+    let input_path = args
+        .input
+        .unwrap_or_else(|| config.reporting.output_dir.join(LATEST_REPORT_FILENAME));
+
+    let report = load_report_json(&input_path)?;
+
+    let rule_paths = resolve_rule_paths(args.rules.as_deref(), &config);
+    let rule_engine = load_rules_if_present(&rule_paths, &config.rules.disabled)?;
+
+    let agent = match args.agent {
+        AgentTarget::Universal => AiAgent::Universal,
+        AgentTarget::Codex => AiAgent::Codex,
+        AgentTarget::Cursor => AiAgent::Cursor,
+        AgentTarget::ClaudeCode => AiAgent::ClaudeCode,
+        AgentTarget::Antigravity => AiAgent::Antigravity,
+    };
+
+    let mode = match args.mode {
+        Some(RemediationModeArg::Suggest) => RemediationMode::Suggest,
+        Some(RemediationModeArg::Assisted) => RemediationMode::Assisted,
+        Some(RemediationModeArg::Autonomous) => RemediationMode::Autonomous,
+        None => config.remediation.mode,
+    };
+
+    let min_severity = args.severity.as_deref().map(str::parse).transpose()?;
+
+    let options = RemediationOptions {
+        agent,
+        mode,
+        rule_filter: args.rule,
+        min_severity,
+    };
+
+    let plan = generate_remediation_plan(&report, &rule_engine, &options);
+
+    let rendered = if args.json {
+        render_plan_json(&plan)?
+    } else {
+        render_for_agent(&plan)
+    };
+
+    if let Some(output_path) = &args.output {
+        save_remediation_output(&rendered, output_path)?;
+        eprintln!(
+            "Saved {} remediation instructions ({} finding(s)) to {}",
+            agent.display_name(),
+            plan.total_items,
+            output_path.display()
+        );
+    } else {
+        print!("{rendered}");
+        if !rendered.ends_with('\n') {
+            println!();
+        }
     }
-    println!("  Status: Scheduled for Phase 3 (AI Remediation Engine).");
+
     Ok(0)
 }
 

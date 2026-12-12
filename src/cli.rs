@@ -112,9 +112,40 @@ pub struct RemediateArgs {
     #[arg(long, value_enum, default_value_t = AgentTarget::Universal)]
     pub agent: AgentTarget,
 
-    /// Optional path to a scan report JSON file
-    #[arg(long)]
+    /// Remediation operating mode (overrides config)
+    #[arg(long, value_enum)]
+    pub mode: Option<RemediationModeArg>,
+
+    /// Path to a scan report JSON file (defaults to .techsoe-sentinel/reports/latest-scan.json)
+    #[arg(short, long)]
     pub input: Option<PathBuf>,
+
+    /// Path to security rules directory (overrides config)
+    #[arg(long)]
+    pub rules: Option<PathBuf>,
+
+    /// Restrict remediation instructions to a specific rule ID (e.g., TSS-DB-001)
+    #[arg(long)]
+    pub rule: Option<String>,
+
+    /// Minimum finding severity to include (informational, low, medium, high, critical)
+    #[arg(short, long)]
+    pub severity: Option<String>,
+
+    /// Output structured remediation plan as JSON
+    #[arg(long)]
+    pub json: bool,
+
+    /// Optional output file path to write remediation instructions
+    #[arg(short, long)]
+    pub output: Option<PathBuf>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum RemediationModeArg {
+    Suggest,
+    Assisted,
+    Autonomous,
 }
 
 #[derive(Debug, Args)]
@@ -206,18 +237,6 @@ pub enum AgentTarget {
     #[value(name = "claude-code")]
     ClaudeCode,
     Antigravity,
-}
-
-impl AgentTarget {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            AgentTarget::Universal => "universal",
-            AgentTarget::Codex => "codex",
-            AgentTarget::Cursor => "cursor",
-            AgentTarget::ClaudeCode => "claude-code",
-            AgentTarget::Antigravity => "antigravity",
-        }
-    }
 }
 
 #[cfg(test)]
