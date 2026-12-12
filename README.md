@@ -27,88 +27,62 @@ Sebelum aplikasi kamu di-upload ke server atau GitHub, cukup jalankan perintah d
 
 ---
 
-## Cara Install (Step-by-Step untuk Pemula)
+## Cara Install Super Simpel (Cukup 1 Baris!)
 
-Pilih **Cara 1** kalau mau paling cepat (tanpa install Rust), atau **Cara 2** kalau ingin build sendiri dari source code.
+Pilih cara yang paling sesuai dengan kebutuhan kamu:
 
-### Cara 1: Download Langsung dari GitHub Releases (Paling Mudah)
+### Opsi 1: Langsung Aktifkan sebagai AI Agent Skill (1 Baris — Tanpa Install Binary!)
 
-Tidak perlu install bahasa pemrograman Rust. Cukup download file programnya lalu jalankan!
+Cocok kalau kamu pakai **Google Antigravity, Cursor, Claude Code, atau OpenAI Codex** dan ingin AI langsung pintar mengaudit, memperbaiki, dan memverifikasi keamanan kode berdasarkan 32 rules `TSS-*` TechSoe Sentinel:
 
-#### A. Pengguna Windows (PowerShell)
+```bash
+npx skills add alpaenf/techsoe-sentinel
+```
 
-1. Buka halaman **[GitHub Releases](https://github.com/alpaenf/techsoe-sentinel/releases/latest)**.
-2. Download file yang berakhiran **`x86_64-pc-windows-msvc.zip`**.
-3. Klik kanan file `.zip` tersebut → pilih **Extract All...** (misalnya ekstrak ke `C:\tools\techsoe-sentinel`).
-4. Buka **PowerShell** (tekan tombol Windows, ketik `PowerShell`, lalu Enter).
-5. Masuk ke folder hasil ekstrak dan coba cek versinya:
+Selesai! Tidak perlu install Rust, tidak perlu ekstrak file `.zip` — skill `techsoe-sentinel`, `techsoe-sentinel-remediate`, dan `techsoe-sentinel-review` langsung aktif di AI agent kamu.
 
+---
+
+### Opsi 2: Install CLI + Dashboard `localhost:3000` (1 Baris — Otomatis Masuk `PATH`!)
+
+Cocok kalau kamu ingin menjalankan `techsoe-sentinel init`, `techsoe-sentinel scan .`, dan membuka **Dashboard Lokal `http://localhost:3000`** dari folder proyek mana saja tanpa error *"not recognized"*:
+
+**Windows (PowerShell):**
 ```powershell
-cd C:\tools\techsoe-sentinel
-.\techsoe-sentinel.exe --version
+irm https://raw.githubusercontent.com/alpaenf/techsoe-sentinel/main/scripts/install.ps1 | iex
 ```
 
-Kalau muncul tulisan `techsoe-sentinel 0.1.0`, berarti **BERHASIL!**
+**macOS / Linux (Terminal):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/alpaenf/techsoe-sentinel/main/scripts/install.sh | sh
+```
 
-> **Tips Opsional (supaya bisa dipanggil dari folder mana saja tanpa `.\`):**  
-> Jalankan perintah ini sekali saja di PowerShell, lalu tutup dan buka ulang PowerShell:
-> ```powershell
-> [Environment]::SetEnvironmentVariable("Path", $env:Path + ";C:\tools\techsoe-sentinel", "User")
-> ```
-> Setelah buka ulang terminal, kamu cukup ketik `techsoe-sentinel --version` dari folder mana pun.
+Script di atas otomatis mengunduh binary terbaru dari GitHub Releases, menyalin `rules/` + `integrations/` + `agents/`, dan langsung mendaftarkan `techsoe-sentinel` ke `PATH` kamu!
+
+Langsung tes di terminal yang sama:
+```bash
+techsoe-sentinel --version
+```
 
 ---
 
-#### B. Pengguna macOS / Linux (Terminal)
+### Opsi 3: Download Manual / Build dari Source Code
 
-1. Buka halaman **[GitHub Releases](https://github.com/alpaenf/techsoe-sentinel/releases/latest)** dan download arsip sesuai komputer kamu:
-   - **macOS Apple Silicon (M1/M2/M3/M4):** `aarch64-apple-darwin.tar.gz`
-   - **macOS Intel:** `x86_64-apple-darwin.tar.gz`
-   - **Linux x86_64 (PC/Laptop/VPS umum):** `x86_64-unknown-linux-gnu.tar.gz`
-   - **Linux ARM64:** `aarch64-unknown-linux-gnu.tar.gz`
-2. Buka **Terminal**, masuk ke folder Downloads, ekstrak, dan tes jalankan:
+<details>
+<summary>Klik di sini jika ingin download manual dari GitHub Releases atau compile sendiri dengan Rust</summary>
 
-```bash
-cd ~/Downloads
-tar -xzf techsoe-sentinel-*.tar.gz
-cd techsoe-sentinel-*/
-chmod +x techsoe-sentinel
-./techsoe-sentinel --version
-```
+#### Download Manual (GitHub Releases)
+1. Buka **[GitHub Releases](https://github.com/alpaenf/techsoe-sentinel/releases/latest)** dan download file sesuai OS kamu (`.zip` untuk Windows, `.tar.gz` untuk macOS/Linux).
+2. Ekstrak arsipnya, lalu jalankan `./techsoe-sentinel --version` (atau `.\techsoe-sentinel.exe --version` di Windows).
 
-> **Tips Opsional (supaya bisa dipanggil dari folder mana saja):**
-> ```bash
-> sudo cp techsoe-sentinel /usr/local/bin/
-> techsoe-sentinel --version
-> ```
-
----
-
-### Cara 2: Build dari Source Code (Kalau Punya Git & Rust)
-
-Kalau kamu suka compile sendiri dari source code:
-
-**1. Pastikan Rust sudah terpasang.** Cek dengan mengetik:
-```bash
-rustc --version
-```
-Kalau muncul error *"not recognized / command not found"*, pasang Rust dulu lewat **[rustup.rs](https://rustup.rs/)**:
-- **Windows:** Jalankan `winget install Rustlang.Rustup` di PowerShell (atau download installer dari https://rustup.rs/), lalu tutup dan buka ulang terminal.
-- **macOS / Linux:**
-  ```bash
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-  ```
-
-**2. Download kode dan compile:**
+#### Build dari Source Code (Rust)
 ```bash
 git clone https://github.com/alpaenf/techsoe-sentinel.git
 cd techsoe-sentinel
 cargo build --release
 ```
 
-**3. Tes hasil compile:**
-- **Windows:** `.\target\release\techsoe-sentinel.exe --version`
-- **macOS / Linux:** `./target/release/techsoe-sentinel --version`
+</details>
 
 ---
 

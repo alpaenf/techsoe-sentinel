@@ -654,6 +654,22 @@ fn resolve_rule_paths(cli_override: Option<&Path>, config: &SentinelConfig) -> V
     if let Some(p) = cli_override {
         return vec![p.to_path_buf()];
     }
+
+    let existing_configured: Vec<PathBuf> = config
+        .rules
+        .paths
+        .iter()
+        .filter(|p| p.exists())
+        .cloned()
+        .collect();
+    if !existing_configured.is_empty() {
+        return existing_configured;
+    }
+
+    if let Some(bundled) = locate_bundled_asset_dir("rules") {
+        return vec![bundled];
+    }
+
     if !config.rules.paths.is_empty() {
         return config.rules.paths.clone();
     }
@@ -664,7 +680,44 @@ fn resolve_integrations_dir(cli_override: Option<&Path>) -> PathBuf {
     if let Some(p) = cli_override {
         return p.to_path_buf();
     }
-    PathBuf::from("integrations")
+
+    let local = PathBuf::from("integrations");
+    if local.exists() {
+        return local;
+    }
+
+    if let Some(bundled) = locate_bundled_asset_dir("integrations") {
+        return bundled;
+    }
+
+    local
+}
+
+/// Locates bundled `rules/` or `integrations/` directories relative to the installed
+/// `techsoe-sentinel` executable or user home installation (`~/.techsoe-sentinel/`),
+/// allowing the CLI to run seamlessly from any external project folder.
+fn locate_bundled_asset_dir(folder_name: &str) -> Option<PathBuf> {
+    let mut candidates = Vec::new();
+
+    if let Ok(exe_path) = std::env::current_exe() {
+        if let Some(exe_dir) = exe_path.parent() {
+            candidates.push(exe_dir.join(folder_name));
+            if let Some(parent) = exe_dir.parent() {
+                candidates.push(parent.join(folder_name));
+                if let Some(grandparent) = parent.parent() {
+                    candidates.push(grandparent.join(folder_name));
+                }
+            }
+        }
+    }
+
+    if let Ok(home) = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")) {
+        let base = PathBuf::from(home).join(".techsoe-sentinel");
+        candidates.push(base.join(folder_name));
+        candidates.push(base.join("bin").join(folder_name));
+    }
+
+    candidates.into_iter().find(|p| p.is_dir())
 }
 
 fn load_rules_if_present(paths: &[PathBuf], disabled: &[String]) -> Result<RuleEngine> {
