@@ -635,7 +635,7 @@ dependencies = [
 
 [[package]]
 name = "techsoe-sentinel"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -656,7 +656,7 @@ dependencies = [
 
 [[package]]
 name = "techsoe-sentinel-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "globset",
@@ -670,7 +670,7 @@ dependencies = [
 
 [[package]]
 name = "techsoe-sentinel-dashboard"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "serde",
@@ -687,7 +687,7 @@ dependencies = [
 
 [[package]]
 name = "techsoe-sentinel-remediation"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "serde",
@@ -700,7 +700,7 @@ dependencies = [
 
 [[package]]
 name = "techsoe-sentinel-report"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "serde_json",
@@ -711,7 +711,7 @@ dependencies = [
 
 [[package]]
 name = "techsoe-sentinel-rules"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ignore",
  "serde",
@@ -723,7 +723,7 @@ dependencies = [
 
 [[package]]
 name = "techsoe-sentinel-scanners"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "serde",
@@ -737,7 +737,7 @@ dependencies = [
 
 [[package]]
 name = "techsoe-sentinel-verification"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "serde",

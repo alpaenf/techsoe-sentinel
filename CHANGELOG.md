@@ -7,11 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
 ### Added
 - **Local Web Dashboard (`techsoe-sentinel dashboard` & `scan --dashboard`)**:
   - New `techsoe-sentinel-dashboard` crate serving a localhost-only (`127.0.0.1:3000`) web UI embedded directly inside the Rust binary (zero Node.js/cloud dependencies).
   - Modern professional white & bright-blue UI using **Plus Jakarta Sans** + **JetBrains Mono**, live auto-syncing with `.techsoe-sentinel/reports/` terminal scan & verification files.
   - Displays scanner status/error guidance, interactive severity filtering, finding details with redacted code evidence, verification & remediation history, and 1-click ready-to-paste AI remediation prompts (`/api/remediate`) for Cursor, OpenAI Codex, Claude Code, Google Antigravity, and Universal agents.
+- **Agent Skills (`skills/*/SKILL.md`)**:
+  - Standard `skills.sh` compatible skills (`techsoe-sentinel`, `techsoe-sentinel-remediate`, `techsoe-sentinel-review`) installable via `npx skills add alpaenf/techsoe-sentinel`.
+- **1-Line Cross-Platform Installers & Portable Discovery**:
+  - Pure 7-bit ASCII 1-line installers (`scripts/install.ps1` for Windows PowerShell & `scripts/install.sh` for macOS/Linux) with automatic PATH setup.
+  - Portable `rules/` and `integrations/` auto-discovery relative to executable and `~/.techsoe-sentinel/` so the CLI works seamlessly from any external project directory.
 
 ## [0.1.0] - 2026-12-12
 
