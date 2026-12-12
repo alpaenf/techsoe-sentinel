@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# TechSoe Sentinel — 1-Line macOS & Linux Installer
+# TechSoe Sentinel - 1-Line macOS & Linux Installer
 # Usage: curl -fsSL https://raw.githubusercontent.com/alpaenf/techsoe-sentinel/main/scripts/install.sh | sh
 
 set -eu
@@ -33,7 +33,7 @@ case "${OS}" in
 esac
 
 echo ""
-echo "  TECHSOE SENTINEL — Installer (${TARGET})"
+echo "  TECHSOE SENTINEL - Installer (${TARGET})"
 echo "  A Security Product by TechSoe (https://techsoe.com)"
 echo ""
 

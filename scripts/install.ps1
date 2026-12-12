@@ -1,6 +1,3 @@
-﻿# TechSoe Sentinel — 1-Line Windows Installer
-# Usage: irm https://raw.githubusercontent.com/alpaenf/techsoe-sentinel/main/scripts/install.ps1 | iex
-
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -11,7 +8,7 @@ $BinDir = Join-Path $InstallRoot "bin"
 $Target = "x86_64-pc-windows-msvc"
 
 Write-Host ""
-Write-Host "  TECHSOE SENTINEL — Windows Installer" -ForegroundColor Cyan
+Write-Host "  TECHSOE SENTINEL - Windows Installer" -ForegroundColor Cyan
 Write-Host "  A Security Product by TechSoe (https://techsoe.com)" -ForegroundColor DarkGray
 Write-Host ""
 
@@ -64,7 +61,6 @@ if ($parts -notcontains $BinDir) {
     [Environment]::SetEnvironmentVariable("Path", $newUserPath, "User")
 }
 
-# Also add to current PowerShell session so it works immediately without restarting
 if (($env:Path -split ';') -notcontains $BinDir) {
     $env:Path = "$BinDir;$env:Path"
 }
