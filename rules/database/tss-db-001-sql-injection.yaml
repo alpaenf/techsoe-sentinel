@@ -1,0 +1,46 @@
+id: TSS-DB-001
+
+title: SQL Injection Prevention
+
+category: database-security
+
+severity: critical
+confidence: high
+
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A03"
+  cwe: "CWE-89"
+  nist_ssdf: "PW.8"
+
+description: >
+  Detect potentially unsafe SQL queries constructed via string concatenation
+  or interpolation involving untrusted user input.
+
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/sql-injection.yaml
+  automated: true
+
+remediation:
+  strategy: parameterized-query
+  instruction: >
+    Replace unsafe SQL string concatenation or interpolation with prepared
+    statements and parameterized queries. Validate and bind all untrusted
+    inputs strictly as query parameters.
+  references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Confirm all dynamic values in the affected query use parameter binding.
+    - Run automated security re-scan to confirm TSS-DB-001 is resolved.
+    - Execute regression tests covering both benign and SQL metacharacter inputs.

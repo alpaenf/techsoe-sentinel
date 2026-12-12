@@ -1,0 +1,255 @@
+use std::path::PathBuf;
+
+use clap::{Args, Parser, Subcommand, ValueEnum};
+
+#[derive(Debug, Parser)]
+#[command(
+    name = "techsoe-sentinel",
+    version,
+    about = "TechSoe Sentinel — Security Scanner & AI Remediation Toolkit",
+    long_about = "TechSoe Sentinel — Security Scanner & AI Remediation Toolkit\nA Security Product by TechSoe (https://techsoe.com)\nDetect Vulnerabilities. Fix Securely. Verify Everything."
+)]
+pub struct Cli {
+    /// Hide the TechSoe Sentinel startup banner
+    #[arg(long, global = true)]
+    pub no_banner: bool,
+
+    /// Path to a custom techsoe-sentinel.yaml configuration file
+    #[arg(long, global = true, value_name = "FILE")]
+    pub config: Option<PathBuf>,
+
+    /// Enable verbose diagnostic logging
+    #[arg(short, long, global = true)]
+    pub verbose: bool,
+
+    #[command(subcommand)]
+    pub command: Commands,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum Commands {
+    /// Initialize a techsoe-sentinel.yaml configuration file in the project
+    Init(InitArgs),
+
+    /// Discover project files and scan source code for vulnerabilities
+    Scan(ScanArgs),
+
+    /// Explain a security vulnerability rule by ID (e.g. TSS-DB-001)
+    Explain(ExplainArgs),
+
+    /// Generate AI remediation instructions for a coding agent
+    Remediate(RemediateArgs),
+
+    /// Re-scan and verify previously remediated vulnerabilities
+    Verify(VerifyArgs),
+
+    /// Export a structured security report
+    Report(ReportArgs),
+
+    /// Manage and inspect security rules
+    Rules(RulesArgs),
+}
+
+#[derive(Debug, Args)]
+pub struct InitArgs {
+    /// Target project directory (defaults to current directory)
+    #[arg(default_value = ".")]
+    pub path: PathBuf,
+
+    /// Overwrite an existing techsoe-sentinel.yaml file
+    #[arg(long)]
+    pub force: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct ScanArgs {
+    /// Target directory or file to scan
+    #[arg(default_value = ".")]
+    pub path: PathBuf,
+
+    /// Restrict scanning to a specific language (php, javascript, typescript, python)
+    #[arg(short, long)]
+    pub language: Option<String>,
+
+    /// Path to security rules directory (overrides config)
+    #[arg(long)]
+    pub rules: Option<PathBuf>,
+
+    /// Output format for scan results
+    #[arg(long, value_enum, default_value_t = OutputFormat::Terminal)]
+    pub format: OutputFormat,
+}
+
+#[derive(Debug, Args)]
+pub struct ExplainArgs {
+    /// Security rule ID to explain (e.g., TSS-DB-001)
+    pub rule_id: String,
+
+    /// Path to security rules directory
+    #[arg(long)]
+    pub rules: Option<PathBuf>,
+
+    /// Output rule explanation as JSON
+    #[arg(long)]
+    pub json: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct RemediateArgs {
+    /// Target AI coding agent format
+    #[arg(long, value_enum, default_value_t = AgentTarget::Universal)]
+    pub agent: AgentTarget,
+
+    /// Optional path to a scan report JSON file
+    #[arg(long)]
+    pub input: Option<PathBuf>,
+}
+
+#[derive(Debug, Args)]
+pub struct VerifyArgs {
+    /// Target directory to re-scan for verification
+    #[arg(default_value = ".")]
+    pub path: PathBuf,
+
+    /// Baseline scan report to compare against
+    #[arg(long)]
+    pub baseline: Option<PathBuf>,
+}
+
+#[derive(Debug, Args)]
+pub struct ReportArgs {
+    /// Report output format
+    #[arg(long, value_enum, default_value_t = OutputFormat::Json)]
+    pub format: OutputFormat,
+
+    /// Optional output file path
+    #[arg(short, long)]
+    pub output: Option<PathBuf>,
+}
+
+#[derive(Debug, Args)]
+pub struct RulesArgs {
+    #[command(subcommand)]
+    pub command: RulesSubcommand,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum RulesSubcommand {
+    /// List available security rules
+    List(RulesListArgs),
+
+    /// Validate all YAML security rules against the TechSoe Sentinel schema
+    Validate(RulesValidateArgs),
+
+    /// Check for and update the security ruleset
+    Update,
+}
+
+#[derive(Debug, Args)]
+pub struct RulesListArgs {
+    /// Filter rules by programming language
+    #[arg(short, long)]
+    pub language: Option<String>,
+
+    /// Filter rules by security category
+    #[arg(short, long)]
+    pub category: Option<String>,
+
+    /// Filter rules by minimum severity (informational, low, medium, high, critical)
+    #[arg(short, long)]
+    pub severity: Option<String>,
+
+    /// Path to security rules directory
+    #[arg(long)]
+    pub rules: Option<PathBuf>,
+
+    /// Output rules list as JSON
+    #[arg(long)]
+    pub json: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct RulesValidateArgs {
+    /// Path to security rules directory
+    #[arg(long)]
+    pub rules: Option<PathBuf>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum OutputFormat {
+    Terminal,
+    Json,
+    Sarif,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum AgentTarget {
+    Universal,
+    Codex,
+    Cursor,
+    #[value(name = "claude-code")]
+    ClaudeCode,
+    Antigravity,
+}
+
+impl AgentTarget {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            AgentTarget::Universal => "universal",
+            AgentTarget::Codex => "codex",
+            AgentTarget::Cursor => "cursor",
+            AgentTarget::ClaudeCode => "claude-code",
+            AgentTarget::Antigravity => "antigravity",
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_core_mvp_commands() {
+        let cli = Cli::try_parse_from(["techsoe-sentinel", "init"]).unwrap();
+        assert!(matches!(cli.command, Commands::Init(_)));
+
+        let cli = Cli::try_parse_from([
+            "techsoe-sentinel",
+            "scan",
+            ".",
+            "--language",
+            "php",
+            "--format",
+            "json",
+        ])
+        .unwrap();
+        match cli.command {
+            Commands::Scan(args) => {
+                assert_eq!(args.language.as_deref(), Some("php"));
+                assert_eq!(args.format, OutputFormat::Json);
+            }
+            _ => panic!("expected Scan command"),
+        }
+
+        let cli = Cli::try_parse_from(["techsoe-sentinel", "explain", "TSS-DB-001"]).unwrap();
+        assert!(matches!(cli.command, Commands::Explain(_)));
+
+        let cli =
+            Cli::try_parse_from(["techsoe-sentinel", "remediate", "--agent", "codex"]).unwrap();
+        assert!(matches!(cli.command, Commands::Remediate(_)));
+
+        let cli = Cli::try_parse_from(["techsoe-sentinel", "verify"]).unwrap();
+        assert!(matches!(cli.command, Commands::Verify(_)));
+
+        let cli = Cli::try_parse_from(["techsoe-sentinel", "report", "--format", "json"]).unwrap();
+        assert!(matches!(cli.command, Commands::Report(_)));
+
+        let cli = Cli::try_parse_from(["techsoe-sentinel", "rules", "list"]).unwrap();
+        assert!(matches!(
+            cli.command,
+            Commands::Rules(RulesArgs {
+                command: RulesSubcommand::List(_)
+            })
+        ));
+    }
+}

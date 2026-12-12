@@ -1,0 +1,45 @@
+id: TSS-CFG-001
+
+title: Debug Mode Enabled in Application Configuration
+
+category: configuration-security
+
+severity: medium
+confidence: medium
+
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A05"
+  cwe: "CWE-489"
+  nist_ssdf: "PW.9"
+
+description: >
+  Detect application configurations where debug mode is unconditionally enabled,
+  risking stack trace exposure and sensitive internal state disclosure.
+
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/debug-mode.yaml
+  automated: true
+
+remediation:
+  strategy: disable-debug-by-default
+  instruction: >
+    Disable debug mode by default and control it strictly via environment-specific
+    configuration that defaults to false in production environments.
+  references:
+    - https://owasp.org/Top10/A05_2021-Security_Misconfiguration/
+
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Confirm debug flags default to false when unset.
+    - Verify production error responses omit internal stack traces.
+    - Re-run verification scan.

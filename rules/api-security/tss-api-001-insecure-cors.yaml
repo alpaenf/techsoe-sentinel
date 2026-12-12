@@ -1,0 +1,45 @@
+id: TSS-API-001
+
+title: Insecure CORS Wildcard Configuration
+
+category: api-security
+
+severity: medium
+confidence: medium
+
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A05"
+  cwe: "CWE-942"
+  nist_ssdf: "PW.8"
+
+description: >
+  Detect overly permissive Cross-Origin Resource Sharing (CORS) policies
+  allowing arbitrary origins, especially combined with credentials.
+
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/insecure-cors.yaml
+  automated: true
+
+remediation:
+  strategy: explicit-origin-allowlist
+  instruction: >
+    Replace wildcard or reflected Origin headers with an explicit allowlist
+    of trusted origins and avoid combining wildcard origins with credentials.
+  references:
+    - https://owasp.org/www-community/attacks/CORS_OriginHeaderScrutiny
+
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Confirm trusted origin allowlist is configured explicitly.
+    - Verify unauthorized origins cannot read credentialed API responses.
+    - Re-run verification scan.

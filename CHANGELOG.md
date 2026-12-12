@@ -8,5 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Phase 1 — Project Foundation**:
+  - Core domain models (`Severity`, `Confidence`, `Language`, `RuleCategory`, `StandardsReference`, `Finding`, `ScannerExecutionStatus`, `VerificationStatus`, `RemediationMode`) and TechSoe Sentinel branding in `techsoe-sentinel-core`.
+  - Configuration management (`techsoe-sentinel.yaml`) with privacy-first defaults (`allow_external_ai: false`, `redact_secrets: true`) and validation.
+  - Project discovery engine respecting `.gitignore`, custom exclude globs, language filters, and file size bounds.
+  - YAML security rules engine (`techsoe-sentinel-rules`) with strict `TSS-*` ID validation, standards verification, automated detection logic enforcement, and duplicate ID checks.
+  - 8 initial standards-referenced security rules under `rules/` (`TSS-DB-001`, `TSS-XSS-001`, `TSS-CMD-001`, `TSS-SEC-001`, `TSS-CRY-001`, `TSS-AUTH-001`, `TSS-API-001`, `TSS-CFG-001`).
+  - Clap CLI foundation (`init`, `scan`, `explain`, `rules list`, `rules validate`, `rules update`, `remediate`, `verify`, `report`, `--version`, `--no-banner`).
+  - Unit tests, integration tests, and multi-language test fixtures (`tests/fixtures/sample-app/`).
 - Product Requirements Document (`docs/PRD.md`, Version 2.0).
 - Initial repository structure, Rust Cargo workspace skeleton (`v0.1.0`), documentation stubs, and GitHub templates.

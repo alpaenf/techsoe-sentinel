@@ -9,3 +9,13 @@ homepage.workspace = true
 repository.workspace = true
 
 [dependencies]
+chrono.workspace = true
+globset.workspace = true
+ignore.workspace = true
+serde.workspace = true
+serde_yaml_ng.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile.workspace = true

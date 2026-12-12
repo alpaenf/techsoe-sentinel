@@ -1,0 +1,45 @@
+id: TSS-CRY-001
+
+title: Weak Cryptographic Hash Algorithm
+
+category: cryptography
+
+severity: medium
+confidence: high
+
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A02"
+  cwe: "CWE-328"
+  nist_ssdf: "PW.8"
+
+description: >
+  Detect usage of broken or weak hashing algorithms (such as MD5 or SHA-1)
+  for password storage, integrity verification, or security-sensitive tokens.
+
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/weak-crypto.yaml
+  automated: true
+
+remediation:
+  strategy: modern-cryptography
+  instruction: >
+    Replace MD5 and SHA-1 with Argon2id, bcrypt, or scrypt for password
+    hashing, and SHA-256 or SHA-3 for general cryptographic integrity checks.
+  references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Confirm deprecated hash functions are replaced with modern primitives.
+    - Confirm existing tests pass without breaking compatibility requirements.
+    - Run verification re-scan.

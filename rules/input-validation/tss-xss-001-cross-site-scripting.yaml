@@ -1,0 +1,45 @@
+id: TSS-XSS-001
+
+title: Cross-Site Scripting (XSS) Prevention
+
+category: input-validation
+
+severity: high
+confidence: high
+
+languages:
+  - php
+  - javascript
+  - typescript
+
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A03"
+  cwe: "CWE-79"
+  nist_ssdf: "PW.8"
+
+description: >
+  Detect unencoded user-controlled data written directly into HTML responses
+  or unsafe DOM sinks such as innerHTML and document.write.
+
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/xss.yaml
+  automated: true
+
+remediation:
+  strategy: context-aware-output-encoding
+  instruction: >
+    Apply context-aware output encoding (such as htmlspecialchars with
+    ENT_QUOTES in PHP or safe textContent/template auto-escaping in JS/TS)
+    before rendering untrusted data into HTML or DOM contexts.
+  references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Confirm untrusted output is encoded for its exact HTML/JS/attribute context.
+    - Verify no unsafe raw HTML injection sinks remain without sanitization.
+    - Re-run TechSoe Sentinel verification scan.

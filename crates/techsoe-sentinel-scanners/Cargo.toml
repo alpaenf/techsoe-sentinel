@@ -9,5 +9,3 @@ homepage.workspace = true
 repository.workspace = true
 
 [dependencies]
-techsoe-sentinel-core = { path = "../techsoe-sentinel-core" }
-techsoe-sentinel-rules = { path = "../techsoe-sentinel-rules" }

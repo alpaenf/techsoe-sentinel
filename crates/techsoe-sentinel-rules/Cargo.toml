@@ -9,4 +9,11 @@ homepage.workspace = true
 repository.workspace = true
 
 [dependencies]
+ignore.workspace = true
+serde.workspace = true
+serde_yaml_ng.workspace = true
+thiserror.workspace = true
 techsoe-sentinel-core = { path = "../techsoe-sentinel-core" }
+
+[dev-dependencies]
+tempfile.workspace = true

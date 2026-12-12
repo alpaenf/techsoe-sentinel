@@ -1,0 +1,46 @@
+id: TSS-CMD-001
+
+title: OS Command Injection Prevention
+
+category: input-validation
+
+severity: critical
+confidence: high
+
+languages:
+  - php
+  - javascript
+  - typescript
+  - python
+
+standards:
+  owasp_asvs: "5.0.0"
+  owasp_top10: "2021-A03"
+  cwe: "CWE-78"
+  nist_ssdf: "PW.8"
+
+description: >
+  Detect execution of OS shell commands constructed with untrusted input
+  via functions such as exec, shell_exec, child_process.exec, or subprocess with shell=True.
+
+detection:
+  engine: semgrep
+  rule_file: integrations/semgrep/command-injection.yaml
+  automated: true
+
+remediation:
+  strategy: avoid-shell-invocation
+  instruction: >
+    Avoid invoking an OS shell when executing external programs. Use safe
+    argument-array APIs (e.g., execFile/spawn without shell, subprocess.run
+    with shell=False) and strictly allowlist permitted arguments.
+  references:
+    - https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html
+
+verification:
+  required: true
+  regression_test: true
+  checklist:
+    - Confirm shell execution is disabled or removed.
+    - Verify untrusted input cannot inject command separators.
+    - Execute verification re-scan and unit tests.
