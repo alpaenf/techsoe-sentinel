@@ -442,7 +442,7 @@ Membatasi scanning berdasarkan bahasa.
 
 ### Explain
 
-`techsoe-sentinel explain SEC-DB-001`
+`techsoe-sentinel explain TSS-DB-001`
 
 Menjelaskan vulnerability berdasarkan ID.
 
@@ -942,19 +942,19 @@ Identitas TechSoe harus konsisten pada:
 ## 18.4 CLI Banner
 
 ```text
- _____ _____ ____ _   _ ____  _____ _____
-|_   _| ____/ ___| | | / ___|| ____|  ___|
-  | | |  _| \___ \ | | \___ \|  _| | |_
-  | | | |___ ___) || | |___) | |___|  _|
-  |_| |_____|____/ |_| |____/|_____|_|
+ _____   _____    ____   _   _   ____     ___    _____
+|_   _| | ____|  / ___| | | | | / ___|   / _ \  | ____|
+  | |   |  _|   | |     | |_| | \___ \  | | | | |  _|
+  | |   | |___  | |___  |  _  |  ___) | | |_| | | |___
+  |_|   |_____|  \____| |_| |_| |____/   \___/  |_____|
 
-       TECHSOE SENTINEL
+                   TECHSOE SENTINEL
 
- Security Scanner & AI Remediation Toolkit
+       Security Scanner & AI Remediation Toolkit
 
-       A Security Product by TechSoe
-       Developed by Alfaen
-       https://techsoe.com
+             A Security Product by TechSoe
+                  Developed by Alfaen
+                  https://techsoe.com
 ```
 
 ---

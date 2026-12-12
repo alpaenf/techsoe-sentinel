@@ -15,7 +15,7 @@ edition = "2021"
 authors = ["Alfaen <https://alfaen.techsoe.com>", "TechSoe <https://techsoe.com>"]
 license = "MIT"
 homepage = "https://techsoe.com"
-repository = "https://github.com/techsoe/techsoe-sentinel"
+repository = "https://github.com/alpaenf/techsoe-sentinel"
 
 [package]
 name = "techsoe-sentinel"
